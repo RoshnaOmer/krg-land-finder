@@ -94,10 +94,13 @@ def is_header_or_noise(name: str) -> bool:
         "زنجیرە",
         "سەرۆکایەتی شارەوانی",
         "وەجبەى دووەم",
+        "نوسراوى",
     ]
     for term in skip_terms:
         if normalize_search(term) in norm:
             return True
+    if norm in ("تیر", "پشک", "هەولێر", "سلێمانی", "ژمارەی زەوی"):
+        return True
     # Purely numeric name is noise
     if re.fullmatch(r"[\d\s.\-/]+", norm):
         return True
@@ -142,15 +145,20 @@ def split_phase2_plot_sector(val: str) -> tuple[str, str]:
 
 
 def split_suli_plot_sector(val: str) -> tuple[str, str]:
-    """Splits values like 'سۆتکە_SZ6-1074' into (plot='SZ6-1074', sector='سۆتکە')."""
+    """Splits values like 'سۆتکە_SZ6-1074' or 'SZ6-1074 سۆتکە' into (plot, sector)."""
     val = clean_display(val)
     if "_" in val:
         parts = val.split("_", 1)
-        sector = parts[0].strip()
-        if sector == "الوان":
-            sector = "لاوان"
-        return parts[1].strip(), sector
-    return val, ""
+        sector, plot = parts[0].strip(), parts[1].strip()
+    else:
+        m = re.match(r"^([A-Z0-9\-]+)\s+(.+)$", val)
+        if m:
+            plot, sector = m.group(1).strip(), m.group(2).strip()
+        else:
+            return val, ""
+    if sector == "الوان":
+        sector = "لاوان"
+    return plot, sector
 
 
 def _detect_column_bounds(doc: pymupdf.Document, sid: str) -> list[tuple[float, float]]:
@@ -175,26 +183,22 @@ def _extract_page_rows(
     col_bounds: list[tuple[float, float]],
     fix_alik: bool,
 ) -> list[list[str]]:
-    """Fast single-pass extraction: group text lines by y-band and assign to column by x-center."""
-    d = page.get_text("dict")
+    """Fast word-level extraction: assign each word by its own x-center and group by y-band."""
+    words = page.get_text("words")
     items: list[tuple[float, float, str]] = []
-    for block in d.get("blocks", []):
-        if block.get("type") != 0:
+    for w in words:
+        x0, y0, x1, y1, raw_txt = w[0], w[1], w[2], w[3], w[4]
+        txt = clean_display(raw_txt, fix_alik=fix_alik)
+        if not txt:
             continue
-        for line in block.get("lines", []):
-            x0, y0, x1, y1 = line["bbox"]
-            txt = "".join(span.get("text", "") for span in line.get("spans", []))
-            txt = clean_display(txt, fix_alik=fix_alik)
-            if not txt:
-                continue
-            xc = (x0 + x1) * 0.5
-            yc = (y0 + y1) * 0.5
-            items.append((yc, xc, txt))
+        xc = (x0 + x1) * 0.5
+        yc = (y0 + y1) * 0.5
+        items.append((yc, xc, txt))
 
     if not items:
         return []
 
-    # Sort by y then x, cluster into rows (y tolerance 5.5pt)
+    # Sort by y, cluster into horizontal rows (y tolerance 5.5pt)
     items.sort(key=lambda t: t[0])
     rows_raw: list[list[tuple[float, float, str]]] = []
     cur: list[tuple[float, float, str]] = [items[0]]
@@ -213,10 +217,9 @@ def _extract_page_rows(
     for r in rows_raw:
         cols: list[list[tuple[float, str]]] = [[] for _ in range(ncols)]
         for _, xc, txt in r:
-            # Find column whose [x0, x1] contains xc, else nearest column center
             best_c = -1
             for idx, (bx0, bx1) in enumerate(col_bounds):
-                if bx0 - 2 <= xc <= bx1 + 2:
+                if bx0 - 1.5 <= xc <= bx1 + 1.5:
                     best_c = idx
                     break
             if best_c == -1:
@@ -225,7 +228,7 @@ def _extract_page_rows(
                     key=lambda idx: abs(xc - (col_bounds[idx][0] + col_bounds[idx][1]) * 0.5),
                 )
             cols[best_c].append((xc, txt))
-        # Within a column, RTL text segments sort right-to-left (descending x)
+        # Within each column, RTL words appear right-to-left (descending x)
         vals = [" ".join(t for _, t in sorted(c, key=lambda p: -p[0])).strip() for c in cols]
         out.append(vals)
     return out

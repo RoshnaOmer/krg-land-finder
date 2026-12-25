@@ -1,14 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { searchRecords } from "@/lib/search";
+import { searchRecords, type SortMode } from "@/lib/search";
 
 export const runtime = "nodejs";
+
+const VALID_SORTS = new Set<SortMode>(["relevance", "alpha", "location", "phase"]);
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const q = searchParams.get("q") ?? "";
   const governorate = searchParams.get("governorate") ?? "";
   const sourceId = searchParams.get("source") ?? "";
-  const limitParam = Number(searchParams.get("limit") ?? "50");
+  const sectorsParam = searchParams.get("sectors") ?? "";
+  const sortParam = (searchParams.get("sort") ?? "relevance") as SortMode;
+  const limitParam = Number(searchParams.get("limit") ?? "60");
 
   if (q.trim().length < 2) {
     return NextResponse.json({
@@ -19,12 +23,19 @@ export async function GET(request: NextRequest) {
     });
   }
 
+  const sectors = sectorsParam
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   try {
     const data = searchRecords({
       query: q,
       governorate: governorate || undefined,
       sourceId: sourceId || undefined,
-      limit: Number.isFinite(limitParam) ? limitParam : 50,
+      sectors: sectors.length > 0 ? sectors : undefined,
+      sort: VALID_SORTS.has(sortParam) ? sortParam : "relevance",
+      limit: Number.isFinite(limitParam) ? limitParam : 60,
     });
     return NextResponse.json(data, {
       headers: {

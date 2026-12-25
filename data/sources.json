@@ -311,7 +311,7 @@
     "file_url": "https://drive.google.com/file/d/1y8DuYi1V6XIiaBWPZGr3RYYWY6ZTz6YP/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 9966,
+    "record_count": 13450,
     "articles": [
       {
         "label_ku": "ئەربیل لایف",
@@ -348,7 +348,7 @@
     "file_url": "https://drive.google.com/file/d/1WQjRrrKoMeGVv7D69F7PwOcIQrZ_WGqm/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 5197,
+    "record_count": 5198,
     "articles": [
       {
         "label_ku": "ئەربیل لایف",
@@ -412,7 +412,7 @@
     "file_url": "https://drive.google.com/file/d/1UmMKR1kSqwkh9c2_kaeLnDx0Wg8mwN0n/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 1730,
+    "record_count": 1732,
     "articles": [
       {
         "label_ku": "ئەربیل لایف",
@@ -444,7 +444,7 @@
     "file_url": "https://drive.google.com/file/d/11bmsUVzx4uy81NkZkA2pt83UqptHQZmj/view",
     "default_sector": "بەرحوشتر",
     "default_ministry": "",
-    "record_count": 1022,
+    "record_count": 1148,
     "articles": [
       {
         "label_ku": "ئەربیل لایف",
@@ -476,7 +476,7 @@
     "file_url": "https://drive.google.com/file/d/1SAx1G-PaoSI-RBEyhZRV-zbRMmZkPCr7/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 5117,
+    "record_count": 5570,
     "articles": [
       {
         "label_ku": "ئەربیل لایف",
@@ -508,7 +508,7 @@
     "file_url": "https://drive.google.com/file/d/16IcfplDP2iC3p4ZyzphKVg9c2xWyFg6Q/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 3160,
+    "record_count": 3162,
     "articles": [
       {
         "label_ku": "ئەربیل لایف",
@@ -545,7 +545,7 @@
     "file_url": "https://drive.google.com/file/d/1hMdEOnFtZOV3RGviZmTtJv-s7kBMJVXr/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 8493,
+    "record_count": 8610,
     "articles": [
       {
         "label_ku": "ئەربیل لایف",
@@ -592,7 +592,7 @@
     "file_url": "https://drive.google.com/file/d/180FDmpQA2FV9sm6DAYLmTsUIguSFkNyF/view",
     "default_sector": "دارەتوو - ژین نوێ",
     "default_ministry": "",
-    "record_count": 2530,
+    "record_count": 2720,
     "articles": [
       {
         "label_ku": "تۆڕی میدیایی خەڵک",
@@ -616,18 +616,36 @@
     "phase_ku": "قۆناغی یەکەم",
     "phase_en": "Phase 1",
     "title_ku": "قۆناغی یەکەمی سلێمانی (١٧ هەزار پارچە زەوی)",
-    "title_en": "Sulaymaniyah Phase 1 (17",
-    "published_date": "000 Plots)",
-    "publisher_ku": "2025-08-28",
-    "publisher_en": "سەرۆکایەتی شارەوانیی سلێمانی",
-    "source_page_url": "Sulaymaniyah Municipality",
-    "file_url": "https://www.zamenpress.com/Details.aspx?jimare=79778",
-    "default_sector": "https://image.zamenpress.com/root/root/images/82882025zaway_compressed.pdf",
+    "title_en": "Sulaymaniyah Phase 1 (17,000 Plots)",
+    "published_date": "2025-08-28",
+    "publisher_ku": "سەرۆکایەتی شارەوانیی سلێمانی",
+    "publisher_en": "Sulaymaniyah Municipality",
+    "source_page_url": "https://www.zamenpress.com/Details.aspx?jimare=79778",
+    "file_url": "https://image.zamenpress.com/root/root/images/82882025zaway_compressed.pdf",
+    "default_sector": "",
     "default_ministry": "",
-    "null": [
-      "زەمەن پرێس|Zamen Press|https://www.zamenpress.com/Details.aspx?jimare=79778;ئاوێنە|Awene|https://www.awene.com/detail?article=126235;ڕاچڵەکین|Rachlaken|https://www.rachlaken.com/details/60659;وشە|Wishe|https://www.wishe.net/details.aspx?=hewal&jmare=188384&Jor=14"
-    ],
     "record_count": 17827,
-    "articles": []
+    "articles": [
+      {
+        "label_ku": "زەمەن پرێس",
+        "label_en": "Zamen Press",
+        "url": "https://www.zamenpress.com/Details.aspx?jimare=79778"
+      },
+      {
+        "label_ku": "ئاوێنە",
+        "label_en": "Awene",
+        "url": "https://www.awene.com/detail?article=126235"
+      },
+      {
+        "label_ku": "ڕاچڵەکین",
+        "label_en": "Rachlaken",
+        "url": "https://www.rachlaken.com/details/60659"
+      },
+      {
+        "label_ku": "وشە",
+        "label_en": "Wishe",
+        "url": "https://www.wishe.net/details.aspx?=hewal&jmare=188384&Jor=14"
+      }
+    ]
   }
 ]

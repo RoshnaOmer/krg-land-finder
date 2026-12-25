@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   Search,
@@ -11,15 +11,23 @@ import {
   X,
   Info,
   Landmark,
+  ChevronDown,
+  ArrowUpDown,
 } from "lucide-react";
-import type { SearchResultItem, SourceMeta, StatsMeta } from "@/lib/search";
+import type {
+  SearchResultItem,
+  SectorFilterOption,
+  SortMode,
+  SourceMeta,
+  StatsMeta,
+} from "@/lib/search";
 
 const SectorMap = dynamic(() => import("./SectorMap"), {
   ssr: false,
   loading: () => (
     <div
       className="map-container"
-      style={{ display: "grid", placeItems: "center", color: "#6d7c76" }}
+      style={{ display: "grid", placeItems: "center", color: "#71717a" }}
     >
       Loading map...
     </div>
@@ -44,13 +52,22 @@ const COPY = {
     erbil: "هەولێر",
     suli: "سلێمانی",
     allSources: "هەموو قۆناغ و فایلەکان",
+    sectorsBtn: "کەرت / ناوچە",
+    sectorsSelected: "کەرت هەڵبژێردراوە",
+    sectorsTitle: "هەڵبژاردنی کەرتەکان",
+    clearAll: "سڕینەوەی هەمووی",
     searchHint:
-      "گەڕان بە شێوەی زیرەک کاردەکات: جیاوازیی پیتە کوردی و عەرەبییەکان (ک/ك، ی/ي، ە/هـ/ة، ێ/ي) بە خۆکار چارەسەر دەکرێت.",
+      "دەتوانیت هەر بەشێکی ناوەکە بە هەر ڕیزبەندییەک بنووسیت (بۆ نموونە ناوی یەکەم و باپیر). جیاوازیی پیتەکانی (ک/ك، ی/ي/ێ، ە/هـ/ة) بە خۆکار چارەسەر دەکرێت.",
     searching: "دەگەڕێت...",
     foundPrefix: "دۆزرایەوە:",
     matchesWord: "ئەنجام",
     showingTop: "پیشاندانی یەکەم",
     msWord: "مللیچرکە",
+    sortLabel: "ڕیزکردن:",
+    sortRelevance: "گونجاوترین (پاشان ئەلفوبێ)",
+    sortAlpha: "ئەلفوبێ (أ – ي)",
+    sortLocation: "بەپێی کەرت / شوێن",
+    sortPhase: "بەپێی قۆناغ (نوێترین)",
     plotLabel: "ژمارەی زەوی:",
     sectorLabel: "کەرت:",
     sourcePrefix: "سەرچاوە:",
@@ -98,13 +115,22 @@ const COPY = {
     erbil: "Erbil",
     suli: "Sulaymaniyah",
     allSources: "All phases & files",
+    sectorsBtn: "Sector / Area",
+    sectorsSelected: "sectors",
+    sectorsTitle: "Filter by sector",
+    clearAll: "Clear all",
     searchHint:
-      "Smart Kurdish/Arabic matching: automatically normalizes ک/ك, ی/ي, ە/ه/ة, and ێ variations so you never miss a result.",
+      "Search any parts of the name in any order (e.g., first & last). Automatically normalizes ک/ك, ی/ي/ێ, and ە/ه/ة variations.",
     searching: "Searching...",
     foundPrefix: "Found:",
     matchesWord: "matches",
     showingTop: "showing top",
     msWord: "ms",
+    sortLabel: "Sort:",
+    sortRelevance: "Best match (then A–Z)",
+    sortAlpha: "Alphabetical (A–Z)",
+    sortLocation: "By Sector / Location",
+    sortPhase: "By Phase (Newest)",
     plotLabel: "Plot #:",
     sectorLabel: "Sector:",
     sourcePrefix: "Source:",
@@ -112,7 +138,7 @@ const COPY = {
     viewMap: "Approximate Map",
     noResultsTitle: "No matching names found",
     noResultsDesc:
-      "Try searching with just the first and second name, or clear the governorate/source filter. Additional municipality lists are being added.",
+      "Try searching with just the first and second name, or clear the governorate/sector filter. Additional municipality lists are being added.",
     idleTitle: "Type a name above to search",
     idleDesc:
       "Search by full or partial name. Every result includes clickable tags linking straight back to the original official file.",
@@ -146,9 +172,13 @@ export default function LandFinderApp() {
   const [query, setQuery] = useState("");
   const [governorate, setGovernorate] = useState("");
   const [sourceId, setSourceId] = useState("");
+  const [selectedSectors, setSelectedSectors] = useState<string[]>([]);
+  const [sectorMenuOpen, setSectorMenuOpen] = useState(false);
+  const [sort, setSort] = useState<SortMode>("relevance");
 
   const [sources, setSources] = useState<SourceMeta[]>([]);
   const [stats, setStats] = useState<StatsMeta | null>(null);
+  const [sectors, setSectors] = useState<SectorFilterOption[]>([]);
 
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [totalMatches, setTotalMatches] = useState(0);
@@ -157,6 +187,7 @@ export default function LandFinderApp() {
   const [hasSearched, setHasSearched] = useState(false);
 
   const [mapTarget, setMapTarget] = useState<SearchResultItem | null>(null);
+  const sectorPickerRef = useRef<HTMLDivElement | null>(null);
 
   const t = COPY[lang];
 
@@ -166,13 +197,28 @@ export default function LandFinderApp() {
     document.documentElement.lang = lang === "ku" ? "ckb" : "en";
   }, [lang]);
 
-  // Load metadata & sources manifest once
+  // Close sector popover on outside click
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        sectorPickerRef.current &&
+        !sectorPickerRef.current.contains(e.target as Node)
+      ) {
+        setSectorMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Load metadata, sources, and sectors once
   useEffect(() => {
     fetch("/api/meta")
       .then((r) => r.json())
       .then((data) => {
         if (data.sources) setSources(data.sources);
         if (data.stats) setStats(data.stats);
+        if (data.sectors) setSectors(data.sectors);
       })
       .catch((err) => console.error("Failed to load meta:", err));
   }, []);
@@ -192,9 +238,12 @@ export default function LandFinderApp() {
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const params = new URLSearchParams({ q: trimmed });
+        const params = new URLSearchParams({ q: trimmed, sort });
         if (governorate) params.set("governorate", governorate);
         if (sourceId) params.set("source", sourceId);
+        if (selectedSectors.length > 0) {
+          params.set("sectors", selectedSectors.join(","));
+        }
         const res = await fetch(`/api/search?${params.toString()}`, {
           signal: controller.signal,
         });
@@ -216,11 +265,21 @@ export default function LandFinderApp() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, governorate, sourceId]);
+  }, [query, governorate, sourceId, selectedSectors, sort]);
 
   const filteredSources = governorate
     ? sources.filter((s) => s.governorate_en === governorate)
     : sources;
+
+  const filteredSectors = governorate
+    ? sectors.filter((s) => s.governorateEn === governorate)
+    : sectors;
+
+  const toggleSector = (id: string) => {
+    setSelectedSectors((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
 
   return (
     <div className="app-shell">
@@ -310,6 +369,7 @@ export default function LandFinderApp() {
                     onClick={() => {
                       setGovernorate("");
                       setSourceId("");
+                      setSelectedSectors([]);
                     }}
                   >
                     {t.allGovs}
@@ -320,6 +380,7 @@ export default function LandFinderApp() {
                     onClick={() => {
                       setGovernorate("Erbil");
                       setSourceId("");
+                      setSelectedSectors([]);
                     }}
                   >
                     {t.erbil}
@@ -332,27 +393,106 @@ export default function LandFinderApp() {
                     onClick={() => {
                       setGovernorate("Sulaymaniyah");
                       setSourceId("");
+                      setSelectedSectors([]);
                     }}
                   >
                     {t.suli}
                   </button>
                 </div>
 
-                <select
-                  id="source-filter-select"
-                  className="source-select"
-                  value={sourceId}
-                  onChange={(e) => setSourceId(e.target.value)}
-                >
-                  <option value="">{t.allSources}</option>
-                  {filteredSources.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {lang === "ku" ? s.title_ku : s.title_en} (
-                      {s.record_count.toLocaleString()})
-                    </option>
-                  ))}
-                </select>
+                <div className="filter-controls">
+                  {/* Multi-select Sector Picker */}
+                  <div className="sector-picker-wrap" ref={sectorPickerRef}>
+                    <button
+                      type="button"
+                      className={`sector-picker-btn ${
+                        selectedSectors.length > 0 ? "has-selection" : ""
+                      }`}
+                      onClick={() => setSectorMenuOpen((o) => !o)}
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                        <MapPin size={14} />
+                        {selectedSectors.length > 0
+                          ? `${selectedSectors.length} ${t.sectorsSelected}`
+                          : t.sectorsBtn}
+                      </span>
+                      <ChevronDown size={14} />
+                    </button>
+
+                    {sectorMenuOpen && (
+                      <div className="sector-popover">
+                        <div className="sector-popover-head">
+                          <span>{t.sectorsTitle}</span>
+                          {selectedSectors.length > 0 && (
+                            <button
+                              type="button"
+                              className="sector-clear-link"
+                              onClick={() => setSelectedSectors([])}
+                            >
+                              {t.clearAll}
+                            </button>
+                          )}
+                        </div>
+                        <div className="sector-options-list">
+                          {filteredSectors.map((sec) => (
+                            <label key={sec.id} className="sector-option-row">
+                              <span className="sector-option-left">
+                                <input
+                                  type="checkbox"
+                                  checked={selectedSectors.includes(sec.id)}
+                                  onChange={() => toggleSector(sec.id)}
+                                />
+                                <span>
+                                  {lang === "ku" ? sec.nameKu : sec.nameEn}
+                                </span>
+                              </span>
+                              <span className="sector-option-count">
+                                {sec.count.toLocaleString()}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Phase / File select */}
+                  <select
+                    id="source-filter-select"
+                    className="source-select"
+                    value={sourceId}
+                    onChange={(e) => setSourceId(e.target.value)}
+                  >
+                    <option value="">{t.allSources}</option>
+                    {filteredSources.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {lang === "ku" ? s.title_ku : s.title_en} (
+                        {s.record_count.toLocaleString()})
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
+
+              {selectedSectors.length > 0 && (
+                <div className="selected-chips">
+                  {selectedSectors.map((id) => {
+                    const sec = sectors.find((s) => s.id === id);
+                    if (!sec) return null;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        className="selected-chip"
+                        onClick={() => toggleSector(id)}
+                      >
+                        <span>{lang === "ku" ? sec.nameKu : sec.nameEn}</span>
+                        <X size={12} />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="search-hint">
                 <Info size={15} />
@@ -381,9 +521,25 @@ export default function LandFinderApp() {
                         ({t.showingTop} {results.length})
                       </span>
                     )}
+                    <span style={{ marginInlineStart: "0.5rem", opacity: 0.7 }}>
+                      • {tookMs} {t.msWord}
+                    </span>
                   </div>
-                  <div>
-                    {tookMs} {t.msWord}
+
+                  <div className="sort-wrap">
+                    <ArrowUpDown size={14} />
+                    <label htmlFor="results-sort-select">{t.sortLabel}</label>
+                    <select
+                      id="results-sort-select"
+                      className="sort-select"
+                      value={sort}
+                      onChange={(e) => setSort(e.target.value as SortMode)}
+                    >
+                      <option value="relevance">{t.sortRelevance}</option>
+                      <option value="alpha">{t.sortAlpha}</option>
+                      <option value="location">{t.sortLocation}</option>
+                      <option value="phase">{t.sortPhase}</option>
+                    </select>
                   </div>
                 </div>
 
@@ -453,7 +609,8 @@ export default function LandFinderApp() {
                             >
                               <ExternalLink size={13} />
                               <span>
-                                {t.openOriginal} ({item.source.file_type.toUpperCase()})
+                                {t.openOriginal} (
+                                {item.source.file_type.toUpperCase()})
                               </span>
                             </a>
                           </div>
@@ -536,7 +693,10 @@ export default function LandFinderApp() {
                       </span>
                     </div>
 
-                    <div className="source-card-meta" style={{ marginTop: "0.55rem" }}>
+                    <div
+                      className="source-card-meta"
+                      style={{ marginTop: "0.55rem" }}
+                    >
                       <div>
                         <strong>{t.municipalityLabel}</strong>{" "}
                         {lang === "ku"
@@ -670,7 +830,7 @@ export default function LandFinderApp() {
               />
 
               <div className="modal-actions">
-                <div style={{ fontSize: "0.86rem", color: "#4a5a54" }}>
+                <div style={{ fontSize: "0.86rem", color: "#52525b" }}>
                   <strong>{mapTarget.name}</strong>
                   {mapTarget.plot ? ` • ${t.plotLabel} ${mapTarget.plot}` : ""}
                 </div>
