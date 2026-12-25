@@ -4,6 +4,12 @@ import zlib from "node:zlib";
 import { normalizeQuery } from "./normalize";
 import { resolveSector, type SectorInfo } from "./sectors";
 
+export interface SourceArticle {
+  label_ku: string;
+  label_en: string;
+  url: string;
+}
+
 export interface SourceMeta {
   id: string;
   file_type: string;
@@ -21,6 +27,7 @@ export interface SourceMeta {
   source_page_url: string;
   file_url: string;
   record_count: number;
+  articles?: SourceArticle[];
 }
 
 export interface StatsMeta {

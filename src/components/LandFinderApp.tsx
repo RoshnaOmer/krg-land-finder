@@ -39,7 +39,7 @@ const COPY = {
     heroTitle: "ناوی خۆت بدۆزەرەوە لە لیستی زەوی فەرمانبەران",
     heroSubtitle:
       "گەڕانی خێرا بەناو لیستە بڵاوکراوەکانی شارەوانییەکاندا لەگەڵ نیشاندانی سەرچاوەی فەرمی و شوێنی نزیککراوەی کەرتەکە.",
-    searchPlaceholder: "ناوی سیانی یان چواری بنووسە... (بۆ نموونە: کاوە اسماعیل)",
+    searchPlaceholder: "ناوی سیانی یان چواری بنووسە...",
     allGovs: "هەموو پارێزگاکان",
     erbil: "هەولێر",
     suli: "سلێمانی",
@@ -82,6 +82,7 @@ const COPY = {
     close: "داخستن",
     footerNote:
       "ئەم ماڵپەڕە پرۆژەیەکی سەربەخۆ و نافەرمییە بۆ ئاسانکاریی گەڕان لە لیستە گشتییە بڵاوکراوەکاندا. تکایە هەمیشە لە ڕێگەی فایلی فەرمی و شارەوانییەوە دڵنیاببەوە.",
+    githubLink: "لینکی پرۆژەکە لە GitHub",
   },
   en: {
     brandTitle: "KRG Land Finder",
@@ -92,7 +93,7 @@ const COPY = {
     heroTitle: "Find Your Name in KRG Employee Land Lists",
     heroSubtitle:
       "Instant search across published municipality spreadsheets & PDFs with clickable official source attribution and approximate sector maps.",
-    searchPlaceholder: "Enter full or partial name in Kurdish/Arabic...",
+    searchPlaceholder: "Enter full or partial name...",
     allGovs: "All Governorates",
     erbil: "Erbil",
     suli: "Sulaymaniyah",
@@ -135,6 +136,7 @@ const COPY = {
     close: "Close",
     footerNote:
       "Unofficial community aggregator of publicly released municipality land lists. Always verify your allocation with the official file and municipality.",
+    githubLink: "GitHub Project Link",
   },
 } as const;
 
@@ -561,17 +563,30 @@ export default function LandFinderApp() {
                       <ExternalLink size={13} />
                       {t.originalFileLink}
                     </a>
-                    {src.source_page_url && (
-                      <a
-                        href={src.source_page_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="link-btn"
-                      >
-                        <ExternalLink size={13} />
-                        {t.newsLink}
-                      </a>
-                    )}
+                    {src.articles && src.articles.length > 0
+                      ? src.articles.map((art, i) => (
+                          <a
+                            key={`${src.id}-art-${i}`}
+                            href={art.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link-btn"
+                          >
+                            <ExternalLink size={13} />
+                            {lang === "ku" ? art.label_ku : art.label_en}
+                          </a>
+                        ))
+                      : src.source_page_url && (
+                          <a
+                            href={src.source_page_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link-btn"
+                          >
+                            <ExternalLink size={13} />
+                            {t.newsLink}
+                          </a>
+                        )}
                   </div>
                 </article>
               ))}
@@ -582,6 +597,25 @@ export default function LandFinderApp() {
 
       <footer className="site-footer">
         <p>{t.footerNote}</p>
+        <p style={{ marginTop: "0.45rem" }}>
+          <a
+            href="https://github.com/RoshnaOmer/krg-land-finder"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.35rem",
+              fontWeight: 600,
+              color: "var(--ink)",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+            }}
+          >
+            <ExternalLink size={13} />
+            {t.githubLink}
+          </a>
+        </p>
       </footer>
 
       {/* Approximate Sector Map Modal */}

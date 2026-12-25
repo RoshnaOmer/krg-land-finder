@@ -338,6 +338,17 @@ def main() -> None:
 
         meta = dict(src)
         meta["record_count"] = len(rows)
+        raw_articles = meta.pop("source_articles", "") or ""
+        articles = []
+        for entry in raw_articles.split(";"):
+            parts = [p.strip() for p in entry.split("|")]
+            if len(parts) == 3 and parts[2]:
+                articles.append({
+                    "label_ku": parts[0],
+                    "label_en": parts[1],
+                    "url": parts[2],
+                })
+        meta["articles"] = articles
         meta.pop("local_path", None)
         source_meta.append(meta)
 

@@ -17,7 +17,29 @@
     "file_url": "https://docs.google.com/spreadsheets/d/1rVRWAqPH7p37R3ciwEk113H9J3yjjcWZ/edit",
     "default_sector": "",
     "default_ministry": "وەزارەتی ناوخۆ",
-    "record_count": 6087
+    "record_count": 6087,
+    "articles": [
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/962598"
+      },
+      {
+        "label_ku": "باسنیوز",
+        "label_en": "BasNews",
+        "url": "https://www.basnews.com/so/babat/925720"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      },
+      {
+        "label_ku": "وەزارەتی شارەوانی",
+        "label_en": "KRG MOMT FB",
+        "url": "https://www.facebook.com/KRG.MOMT.Official/"
+      }
+    ]
   },
   {
     "id": "erbil-p9-education",
@@ -37,7 +59,29 @@
     "file_url": "https://docs.google.com/spreadsheets/d/1ojJZUAD-npr7k0mujJvNUgBxhc4FJZS9/edit",
     "default_sector": "",
     "default_ministry": "وەزارەتی پەروەردە",
-    "record_count": 10073
+    "record_count": 10073,
+    "articles": [
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/962598"
+      },
+      {
+        "label_ku": "باسنیوز",
+        "label_en": "BasNews",
+        "url": "https://www.basnews.com/so/babat/925720"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      },
+      {
+        "label_ku": "وەزارەتی شارەوانی",
+        "label_en": "KRG MOMT FB",
+        "url": "https://www.facebook.com/KRG.MOMT.Official/"
+      }
+    ]
   },
   {
     "id": "erbil-p9-health",
@@ -57,7 +101,29 @@
     "file_url": "https://docs.google.com/spreadsheets/d/1xdFFWSF4E5RuVEsCC7c5M2CCYceVKvej/edit",
     "default_sector": "",
     "default_ministry": "وەزارەتی تەندروستی",
-    "record_count": 3796
+    "record_count": 3796,
+    "articles": [
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/962598"
+      },
+      {
+        "label_ku": "باسنیوز",
+        "label_en": "BasNews",
+        "url": "https://www.basnews.com/so/babat/925720"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      },
+      {
+        "label_ku": "وەزارەتی شارەوانی",
+        "label_en": "KRG MOMT FB",
+        "url": "https://www.facebook.com/KRG.MOMT.Official/"
+      }
+    ]
   },
   {
     "id": "erbil-p9-higher-ed",
@@ -77,7 +143,29 @@
     "file_url": "https://docs.google.com/spreadsheets/d/16eDjwEu2u4e2IdXtIUeuG1i8hrzVzgSy/edit",
     "default_sector": "",
     "default_ministry": "وەزارەتی خوێندنی باڵا",
-    "record_count": 2271
+    "record_count": 2271,
+    "articles": [
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/962598"
+      },
+      {
+        "label_ku": "باسنیوز",
+        "label_en": "BasNews",
+        "url": "https://www.basnews.com/so/babat/925720"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      },
+      {
+        "label_ku": "وەزارەتی شارەوانی",
+        "label_en": "KRG MOMT FB",
+        "url": "https://www.facebook.com/KRG.MOMT.Official/"
+      }
+    ]
   },
   {
     "id": "erbil-p9-finance",
@@ -97,7 +185,29 @@
     "file_url": "https://docs.google.com/spreadsheets/d/1GIAkLunVpkLoUEOR1AaZo80UEP7CHGo_/edit",
     "default_sector": "",
     "default_ministry": "وەزارەتی دارایی و خانەنشین",
-    "record_count": 5399
+    "record_count": 5399,
+    "articles": [
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/962598"
+      },
+      {
+        "label_ku": "باسنیوز",
+        "label_en": "BasNews",
+        "url": "https://www.basnews.com/so/babat/925720"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      },
+      {
+        "label_ku": "وەزارەتی شارەوانی",
+        "label_en": "KRG MOMT FB",
+        "url": "https://www.facebook.com/KRG.MOMT.Official/"
+      }
+    ]
   },
   {
     "id": "erbil-p9-awqaf",
@@ -117,7 +227,29 @@
     "file_url": "https://docs.google.com/spreadsheets/d/1HrvBT2QCiKp_SJ7Hgth8cx0Qpfexk9c4/edit",
     "default_sector": "",
     "default_ministry": "وەزارەتی ئەوقاف",
-    "record_count": 361
+    "record_count": 361,
+    "articles": [
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/962598"
+      },
+      {
+        "label_ku": "باسنیوز",
+        "label_en": "BasNews",
+        "url": "https://www.basnews.com/so/babat/925720"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      },
+      {
+        "label_ku": "وەزارەتی شارەوانی",
+        "label_en": "KRG MOMT FB",
+        "url": "https://www.facebook.com/KRG.MOMT.Official/"
+      }
+    ]
   },
   {
     "id": "erbil-p9-other",
@@ -137,7 +269,29 @@
     "file_url": "https://drive.google.com/file/d/1VqIDfdZOyj1HDqKaE7AwkbktOSwGNVuV/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 88
+    "record_count": 88,
+    "articles": [
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/962598"
+      },
+      {
+        "label_ku": "باسنیوز",
+        "label_en": "BasNews",
+        "url": "https://www.basnews.com/so/babat/925720"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      },
+      {
+        "label_ku": "وەزارەتی شارەوانی",
+        "label_en": "KRG MOMT FB",
+        "url": "https://www.facebook.com/KRG.MOMT.Official/"
+      }
+    ]
   },
   {
     "id": "erbil-p2",
@@ -151,13 +305,30 @@
     "title_ku": "قۆناغی دووەم - سەیدان و دارەبەن و خرابەدراو",
     "title_en": "Phase 2 - Saydan / Daraban / Khrabadraw",
     "published_date": "2025-07-17",
-    "publisher_ku": "ئەربیل لایف / شارەوانیی هەولێر",
-    "publisher_en": "Erbil Life / Erbil Municipality",
+    "publisher_ku": "سەرۆکایەتی شارەوانیی هەولێر",
+    "publisher_en": "Erbil Municipality Presidency",
     "source_page_url": "https://erbillife.krd/news/12599/",
     "file_url": "https://drive.google.com/file/d/1y8DuYi1V6XIiaBWPZGr3RYYWY6ZTz6YP/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 9966
+    "record_count": 9966,
+    "articles": [
+      {
+        "label_ku": "ئەربیل لایف",
+        "label_en": "Erbil Life",
+        "url": "https://erbillife.krd/news/12599/"
+      },
+      {
+        "label_ku": "پارێزگای هەولێر",
+        "label_en": "Erbil Governorate",
+        "url": "https://www.hawlergov.org/app/ku/node/11295"
+      },
+      {
+        "label_ku": "تۆڕی میدیایی خەڵک",
+        "label_en": "Xelk Media",
+        "url": "https://xelk.org/2025/07/15/15283/"
+      }
+    ]
   },
   {
     "id": "erbil-p3",
@@ -171,13 +342,25 @@
     "title_ku": "قۆناغی سێیەم - بەرحوشتر و گردەچاڵ و جەژنیکان",
     "title_en": "Phase 3 - Barhushtr / Girdachal / Jazhnikan",
     "published_date": "2025-10-28",
-    "publisher_ku": "ئەربیل لایف / شارەوانیی هەولێر",
-    "publisher_en": "Erbil Life / Erbil Municipality",
+    "publisher_ku": "سەرۆکایەتی شارەوانیی هەولێر",
+    "publisher_en": "Erbil Municipality Presidency",
     "source_page_url": "https://erbillife.krd/news/12599/",
     "file_url": "https://drive.google.com/file/d/1WQjRrrKoMeGVv7D69F7PwOcIQrZ_WGqm/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 5197
+    "record_count": 5197,
+    "articles": [
+      {
+        "label_ku": "ئەربیل لایف",
+        "label_en": "Erbil Life",
+        "url": "https://erbillife.krd/news/12599/"
+      },
+      {
+        "label_ku": "کەناڵ٨",
+        "label_en": "Channel8",
+        "url": "https://www.channel8.com/news/139163"
+      }
+    ]
   },
   {
     "id": "erbil-p4",
@@ -191,13 +374,25 @@
     "title_ku": "قۆناغی چوارەم - خەرەبەدراو و شاکار ١",
     "title_en": "Phase 4 - Khrabadraw / Shakar 1",
     "published_date": "2025-11-10",
-    "publisher_ku": "ئەربیل لایف / شارەوانیی هەولێر",
-    "publisher_en": "Erbil Life / Erbil Municipality",
+    "publisher_ku": "سەرۆکایەتی شارەوانیی هەولێر",
+    "publisher_en": "Erbil Municipality Presidency",
     "source_page_url": "https://erbillife.krd/news/12599/",
     "file_url": "https://drive.google.com/file/d/1rEXnOInu-TEzmD1Nl9h6Fx7tHSLOfhFd/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 3305
+    "record_count": 3305,
+    "articles": [
+      {
+        "label_ku": "ئەربیل لایف",
+        "label_en": "Erbil Life",
+        "url": "https://erbillife.krd/news/12599/"
+      },
+      {
+        "label_ku": "تۆڕی میدیایی خەڵک",
+        "label_en": "Xelk Media",
+        "url": "https://xelk.org/2025/11/10/24849/"
+      }
+    ]
   },
   {
     "id": "erbil-p5",
@@ -211,13 +406,25 @@
     "title_ku": "قۆناغی پێنجەم - شاکار ٢",
     "title_en": "Phase 5 - Shakar 2",
     "published_date": "2025-12-24",
-    "publisher_ku": "ئەربیل لایف / شارەوانیی هەولێر",
-    "publisher_en": "Erbil Life / Erbil Municipality",
+    "publisher_ku": "سەرۆکایەتی شارەوانیی هەولێر",
+    "publisher_en": "Erbil Municipality Presidency",
     "source_page_url": "https://erbillife.krd/news/12599/",
     "file_url": "https://drive.google.com/file/d/1UmMKR1kSqwkh9c2_kaeLnDx0Wg8mwN0n/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 1730
+    "record_count": 1730,
+    "articles": [
+      {
+        "label_ku": "ئەربیل لایف",
+        "label_en": "Erbil Life",
+        "url": "https://erbillife.krd/news/12599/"
+      },
+      {
+        "label_ku": "ڕۆژنامەی خەبات",
+        "label_en": "Xebat",
+        "url": "https://xebat.net/ku/?p=195492"
+      }
+    ]
   },
   {
     "id": "erbil-ankawa",
@@ -231,13 +438,25 @@
     "title_ku": "فەرمانبەرانی عەنکاوە - کەرتی بەرحوشتر",
     "title_en": "Ankawa Employees - Barhushtr Sector",
     "published_date": "2025-10-30",
-    "publisher_ku": "ئەربیل لایف / شارەوانیی هەولێر",
-    "publisher_en": "Erbil Life / Erbil Municipality",
+    "publisher_ku": "سەرۆکایەتی شارەوانیی هەولێر",
+    "publisher_en": "Erbil Municipality Presidency",
     "source_page_url": "https://erbillife.krd/news/12599/",
     "file_url": "https://drive.google.com/file/d/11bmsUVzx4uy81NkZkA2pt83UqptHQZmj/view",
     "default_sector": "بەرحوشتر",
     "default_ministry": "",
-    "record_count": 1022
+    "record_count": 1022,
+    "articles": [
+      {
+        "label_ku": "ئەربیل لایف",
+        "label_en": "Erbil Life",
+        "url": "https://erbillife.krd/news/12599/"
+      },
+      {
+        "label_ku": "شەفەق نیوز",
+        "label_en": "Shafaq News",
+        "url": "https://shafaq.com/en/Kurdistan/Erbil-1K-land-plots-to-be-given-to-employees"
+      }
+    ]
   },
   {
     "id": "erbil-p6",
@@ -251,13 +470,25 @@
     "title_ku": "قۆناغی شەشەم - گردعارەق (سەنتەری شار)",
     "title_en": "Phase 6 - Girdaraq (City Center)",
     "published_date": "2026-03-04",
-    "publisher_ku": "ئەربیل لایف / شارەوانیی هەولێر",
-    "publisher_en": "Erbil Life / Erbil Municipality",
+    "publisher_ku": "سەرۆکایەتی شارەوانیی هەولێر",
+    "publisher_en": "Erbil Municipality Presidency",
     "source_page_url": "https://erbillife.krd/news/12599/",
     "file_url": "https://drive.google.com/file/d/1SAx1G-PaoSI-RBEyhZRV-zbRMmZkPCr7/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 5117
+    "record_count": 5117,
+    "articles": [
+      {
+        "label_ku": "ئەربیل لایف",
+        "label_en": "Erbil Life",
+        "url": "https://erbillife.krd/news/12599/"
+      },
+      {
+        "label_ku": "کەناڵ٨",
+        "label_en": "Channel8",
+        "url": "https://www.channel8.com/kurdish/news/181925"
+      }
+    ]
   },
   {
     "id": "erbil-p7",
@@ -271,13 +502,30 @@
     "title_ku": "قۆناغی حەوتەم - جەژنیکان",
     "title_en": "Phase 7 - Jazhnikan",
     "published_date": "2026-05-21",
-    "publisher_ku": "ئەربیل لایف / شارەوانیی هەولێر",
-    "publisher_en": "Erbil Life / Erbil Municipality",
+    "publisher_ku": "سەرۆکایەتی شارەوانیی هەولێر",
+    "publisher_en": "Erbil Municipality Presidency",
     "source_page_url": "https://erbillife.krd/news/12599/",
     "file_url": "https://drive.google.com/file/d/16IcfplDP2iC3p4ZyzphKVg9c2xWyFg6Q/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 3160
+    "record_count": 3160,
+    "articles": [
+      {
+        "label_ku": "ئەربیل لایف",
+        "label_en": "Erbil Life",
+        "url": "https://erbillife.krd/news/12599/"
+      },
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/914720"
+      },
+      {
+        "label_ku": "سپی میدیا",
+        "label_en": "Spee Media",
+        "url": "https://www.speemedia.com/dreja.aspx?=hewal&jmare=152398&Jor=1"
+      }
+    ]
   },
   {
     "id": "erbil-p8",
@@ -291,13 +539,40 @@
     "title_ku": "قۆناغی هەشتەم - ژێنە و شاخۆڵان",
     "title_en": "Phase 8 - Zhena & Shakholan",
     "published_date": "2026-08-20",
-    "publisher_ku": "ئەربیل لایف / کوردستان٢٤",
-    "publisher_en": "Erbil Life / Kurdistan24",
+    "publisher_ku": "سەرۆکایەتی شارەوانیی هەولێر",
+    "publisher_en": "Erbil Municipality Presidency",
     "source_page_url": "https://erbillife.krd/news/12599/",
     "file_url": "https://drive.google.com/file/d/1hMdEOnFtZOV3RGviZmTtJv-s7kBMJVXr/view",
     "default_sector": "",
     "default_ministry": "",
-    "record_count": 8493
+    "record_count": 8493,
+    "articles": [
+      {
+        "label_ku": "ئەربیل لایف",
+        "label_en": "Erbil Life",
+        "url": "https://erbillife.krd/news/12599/"
+      },
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/933917"
+      },
+      {
+        "label_ku": "ڕووداو",
+        "label_en": "Rudaw",
+        "url": "https://www.rudaw.net/sorani/categories/localnews/1868165"
+      },
+      {
+        "label_ku": "پایتەخت",
+        "label_en": "Paytaxt",
+        "url": "https://paytaxt.krd/posts/6446"
+      },
+      {
+        "label_ku": "The New Region",
+        "label_en": "The New Region",
+        "url": "https://thenewregion.com/posts/6378"
+      }
+    ]
   },
   {
     "id": "erbil-daratu",
@@ -311,13 +586,25 @@
     "title_ku": "فەرمانبەرانی دارەتوو - گەڕەکی ژین نوێ",
     "title_en": "Daratu Employees - Zhin Nwe",
     "published_date": "2025-11-09",
-    "publisher_ku": "تۆڕی میدیایی خەڵک / شارەوانیی دارەتوو",
-    "publisher_en": "Xelk Media / Daratu Municipality",
+    "publisher_ku": "شارەوانیی دارەتوو",
+    "publisher_en": "Daratu Municipality",
     "source_page_url": "https://xelk.org/2025/11/09/24813/",
     "file_url": "https://drive.google.com/file/d/180FDmpQA2FV9sm6DAYLmTsUIguSFkNyF/view",
     "default_sector": "دارەتوو - ژین نوێ",
     "default_ministry": "",
-    "record_count": 2530
+    "record_count": 2530,
+    "articles": [
+      {
+        "label_ku": "تۆڕی میدیایی خەڵک",
+        "label_en": "Xelk Media",
+        "url": "https://xelk.org/2025/11/09/24813/"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      }
+    ]
   },
   {
     "id": "suli-p1",
@@ -332,14 +619,15 @@
     "title_en": "Sulaymaniyah Phase 1 (17",
     "published_date": "000 Plots)",
     "publisher_ku": "2025-08-28",
-    "publisher_en": "زەمەن پرێس / شارەوانیی سلێمانی",
-    "source_page_url": "Zamen Press / Sulaymaniyah Municipality",
+    "publisher_en": "سەرۆکایەتی شارەوانیی سلێمانی",
+    "source_page_url": "Sulaymaniyah Municipality",
     "file_url": "https://www.zamenpress.com/Details.aspx?jimare=79778",
     "default_sector": "https://image.zamenpress.com/root/root/images/82882025zaway_compressed.pdf",
     "default_ministry": "",
     "null": [
-      ""
+      "زەمەن پرێس|Zamen Press|https://www.zamenpress.com/Details.aspx?jimare=79778;ئاوێنە|Awene|https://www.awene.com/detail?article=126235;ڕاچڵەکین|Rachlaken|https://www.rachlaken.com/details/60659;وشە|Wishe|https://www.wishe.net/details.aspx?=hewal&jmare=188384&Jor=14"
     ],
-    "record_count": 17827
+    "record_count": 17827,
+    "articles": []
   }
 ]
