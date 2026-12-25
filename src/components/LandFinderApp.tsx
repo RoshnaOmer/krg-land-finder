@@ -156,6 +156,9 @@ const COPY = {
       "ئەگەر هەڵەیەکت بینی یان داتایەک هەڵە بوو، تکایە وەک Issue لە GitHub ڕاپۆرتی بکە.",
     githubLink: "لینکی پرۆژەکە لە GitHub",
     githubIssueLink: "ڕاپۆرتکردنی هەڵە (GitHub Issue)",
+    phase1MissingOption: "قۆناغی یەکەمی هەولێر — بەردەست نییە",
+    phase1MissingNotice:
+      "تێبینی: لیستی قۆناغی یەکەمی هەولێر (تشرینی یەکەمی ٢٠٢٤) لە ئێستادا لەم ماڵپەڕەدا نییە چونکە هیچ فایلێکی فەرمیی گشتی بۆ داگرتن بڵاونەکراوەتەوە.",
   },
   en: {
     brandTitle: "KRG Land Finder",
@@ -242,6 +245,9 @@ const COPY = {
       "If you find any error or wrong data, please report it as an issue on GitHub.",
     githubLink: "GitHub Project Link",
     githubIssueLink: "Report an Issue on GitHub",
+    phase1MissingOption: "Erbil Phase 1 — Not available",
+    phase1MissingNotice:
+      "Note: Erbil Phase 1 (Oct 2024) is currently missing from this site because no public downloadable file was published online.",
   },
 } as const;
 
@@ -698,6 +704,13 @@ export default function LandFinderApp() {
                         </option>
                       );
                     })}
+                    {(governorate === "" || governorate === "Erbil") &&
+                      (municipality === "" ||
+                        municipality === "Erbil City Municipality") && (
+                        <option value="" disabled>
+                          {t.phase1MissingOption}
+                        </option>
+                      )}
                   </select>
 
                   {/* 1-click Clear all filters button */}
@@ -792,6 +805,15 @@ export default function LandFinderApp() {
                   <div className="empty-state">
                     <h3>{t.noResultsTitle}</h3>
                     <p>{t.noResultsDesc}</p>
+                    <p
+                      style={{
+                        marginTop: "0.65rem",
+                        fontSize: "0.86rem",
+                        color: "var(--muted)",
+                      }}
+                    >
+                      {t.phase1MissingNotice}
+                    </p>
                   </div>
                 ) : (
                   <div className="results-list">
@@ -1309,6 +1331,34 @@ export default function LandFinderApp() {
               <p className="hero-subtitle" style={{ marginBottom: 0 }}>
                 {t.sourcesSub}
               </p>
+            </div>
+
+            <div
+              style={{
+                background: "var(--surface)",
+                border: "1px solid var(--border)",
+                borderRadius: "12px",
+                padding: "0.85rem 1.05rem",
+                marginBottom: "1.15rem",
+                fontSize: "0.9rem",
+                color: "var(--muted)",
+                lineHeight: 1.6,
+              }}
+            >
+              <span>{t.phase1MissingNotice} </span>
+              <a
+                href="https://github.com/RoshnaOmer/krg-land-finder/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  color: "var(--ink)",
+                  fontWeight: 600,
+                  textDecoration: "underline",
+                  textUnderlineOffset: "3px",
+                }}
+              >
+                {t.githubIssueLink}
+              </a>
             </div>
 
             <div className="sources-grid">

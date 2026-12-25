@@ -29,7 +29,7 @@ python3 scripts/ingest.py
 ```
 
 ## Reporting Errors or Missing Data
-If you spot any error, wrong data, formatting issue, or a publicly released list that is missing, please [open an issue on GitHub](https://github.com/RoshnaOmer/krg-land-finder/issues) with the details (and a link to the official file, if applicable).
+Note that **Erbil Phase 1 (October 2024)** is currently missing because no public downloadable file has been published online. If you have that file—or if you spot any error, wrong data, formatting issue, or another missing list—please [open an issue on GitHub](https://github.com/RoshnaOmer/krg-land-finder/issues) with the details (and a link to the official file, if applicable).
 
 ## Disclaimer & Accuracy Notice
 This is an **unofficial community project** that aggregates publicly published lists from municipalities and Kurdish media outlets. Because source files come in varying formats and may contain formatting or extraction errors, **the information shown here may not be 100% accurate or complete**. Always verify your allocation directly through the original official file and the relevant Municipality Presidency.
