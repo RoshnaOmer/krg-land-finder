@@ -62,6 +62,13 @@ def clean_display(text: str | None, fix_alik: bool = False) -> str:
     s = s.replace("ه\u200c", "ە").replace("ھ\u200c", "ە")
     s = s.replace("\u200c", "")  # strip remaining stray ZWNJ
     s = s.replace("\u200f", "").replace("\u200e", "").replace("\ufeff", "")
+    # Fix reversed Arabic Allah ligatures produced by PDF font extraction
+    s = (
+        s.replace("اەلل", "الله")
+        .replace("اهلل", "الله")
+        .replace("االلە", "الله")
+        .replace("االله", "الله")
+    )
     if fix_alik:
         # Phase 5 & Phase 6 PDFs use legacy Kurdish font mapping where ھ -> ە and ض -> ێ
         s = s.replace("ھ", "ە").replace("ض", "ێ")

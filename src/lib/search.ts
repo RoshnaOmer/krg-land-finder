@@ -76,12 +76,23 @@ export interface SearchResultItem {
 
 export type SortMode = "relevance" | "alpha" | "location" | "phase";
 
+export interface SectorPhaseRow {
+  sectorId: string;
+  nameKu: string;
+  nameEn: string;
+  governorateEn: string;
+  phaseKu: string;
+  phaseEn: string;
+  count: number;
+}
+
 interface LoadedData {
   records: RawRecord[];
   sourcesById: Map<string, SourceMeta>;
   sources: SourceMeta[];
   stats: StatsMeta;
   sectors: SectorFilterOption[];
+  sectorBreakdown: SectorPhaseRow[];
 }
 
 let cachedData: LoadedData | null = null;
@@ -109,6 +120,7 @@ export function loadData(): LoadedData {
   const lines = tsv.split("\n");
   const records: RawRecord[] = [];
   const sectorMap = new Map<string, SectorFilterOption>();
+  const breakdownMap = new Map<string, SectorPhaseRow>();
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -121,7 +133,7 @@ export function loadData(): LoadedData {
     const secInfo = src ? resolveSector(parts[4], src.governorate_en) : null;
     const sectorId = secInfo?.id ?? "";
 
-    if (secInfo && !secInfo.id.endsWith("-general")) {
+    if (secInfo && src) {
       const existing = sectorMap.get(secInfo.id);
       if (existing) {
         existing.count++;
@@ -131,6 +143,22 @@ export function loadData(): LoadedData {
           nameKu: secInfo.nameKu,
           nameEn: secInfo.nameEn,
           governorateEn: secInfo.governorateEn,
+          count: 1,
+        });
+      }
+
+      const bKey = `${secInfo.governorateEn}::${src.phase_en}::${secInfo.id}`;
+      const existingB = breakdownMap.get(bKey);
+      if (existingB) {
+        existingB.count++;
+      } else {
+        breakdownMap.set(bKey, {
+          sectorId: secInfo.id,
+          nameKu: secInfo.nameKu,
+          nameEn: secInfo.nameEn,
+          governorateEn: secInfo.governorateEn,
+          phaseKu: src.phase_ku,
+          phaseEn: src.phase_en,
           count: 1,
         });
       }
@@ -151,8 +179,11 @@ export function loadData(): LoadedData {
   const sectors = Array.from(sectorMap.values()).sort(
     (a, b) => b.count - a.count
   );
+  const sectorBreakdown = Array.from(breakdownMap.values()).sort(
+    (a, b) => b.count - a.count
+  );
 
-  cachedData = { records, sourcesById, sources, stats, sectors };
+  cachedData = { records, sourcesById, sources, stats, sectors, sectorBreakdown };
   return cachedData;
 }
 
@@ -277,18 +308,19 @@ export function searchRecords(opts: SearchOptions): {
       plot: rec.plot,
       sector: rec.sector,
       source,
-      location: secInfo
-        ? {
-            id: secInfo.id,
-            nameKu: secInfo.nameKu,
-            nameEn: secInfo.nameEn,
-            nearestKu: secInfo.nearestKu,
-            nearestEn: secInfo.nearestEn,
-            lat: secInfo.lat,
-            lng: secInfo.lng,
-            isApproximate: true,
-          }
-        : null,
+      location:
+        secInfo && secInfo.lat !== null && secInfo.lng !== null
+          ? {
+              id: secInfo.id,
+              nameKu: secInfo.nameKu,
+              nameEn: secInfo.nameEn,
+              nearestKu: secInfo.nearestKu,
+              nearestEn: secInfo.nearestEn,
+              lat: secInfo.lat,
+              lng: secInfo.lng,
+              isApproximate: true,
+            }
+          : null,
     };
   });
 

@@ -13,10 +13,12 @@ import {
   Landmark,
   ChevronDown,
   ArrowUpDown,
+  BarChart3,
 } from "lucide-react";
 import type {
   SearchResultItem,
   SectorFilterOption,
+  SectorPhaseRow,
   SortMode,
   SourceMeta,
   StatsMeta,
@@ -35,20 +37,38 @@ const SectorMap = dynamic(() => import("./SectorMap"), {
 });
 
 type Lang = "ku" | "en";
-type Tab = "search" | "sources";
+type Tab = "search" | "overview" | "sources";
+
+function roundEstimate(n: number): string {
+  if (n < 50) return `~${Math.max(10, Math.round(n / 10) * 10).toLocaleString()}`;
+  return `~${(Math.round(n / 100) * 100).toLocaleString()}`;
+}
+
+const KRG_REGIONS = [
+  { id: "Erbil", nameKu: "هەولێر", nameEn: "Erbil" },
+  { id: "Sulaymaniyah", nameKu: "سلێمانی", nameEn: "Sulaymaniyah" },
+  { id: "Duhok", nameKu: "دهۆک", nameEn: "Duhok" },
+  { id: "Halabja", nameKu: "هەڵەبجە", nameEn: "Halabja" },
+  { id: "Zakho", nameKu: "ئیدارەی زاخۆ", nameEn: "Zakho Administration" },
+  { id: "Soran", nameKu: "ئیدارەی سۆران", nameEn: "Soran Administration" },
+  { id: "Garmian", nameKu: "ئیدارەی گەرمیان", nameEn: "Garmian Administration" },
+  { id: "Raparin", nameKu: "ئیدارەی ڕاپەڕین", nameEn: "Raparin Administration" },
+] as const;
 
 const COPY = {
   ku: {
     brandTitle: "دۆزینەوەی زەوی فەرمانبەران",
     brandSub: "هەرێمی کوردستان (٢٠٢٤ – ٢٠٢٦)",
     tabSearch: "گەڕان",
+    tabOverview: "ئامارەکان",
     tabSources: "سەرچاوەکان",
     langToggle: "English",
     heroTitle: "ناوی خۆت بدۆزەرەوە لە لیستی زەوی فەرمانبەران",
     heroSubtitle:
       "گەڕانی خێرا بەناو لیستە بڵاوکراوەکانی شارەوانییەکاندا لەگەڵ نیشاندانی سەرچاوەی فەرمی و شوێنی نزیککراوەی کەرتەکە.",
     searchPlaceholder: "ناوی سیانی یان چواری بنووسە...",
-    allGovs: "هەموو پارێزگاکان",
+    allGovs: "هەموو پارێزگا و ئیدارەکان",
+    comingSoon: "هێشتا بڵاونەکراوەتەوە",
     erbil: "هەولێر",
     suli: "سلێمانی",
     allSources: "هەموو قۆناغ و فایلەکان",
@@ -81,8 +101,16 @@ const COPY = {
       "دەتوانیت بە ناوی تەواو یان تەنها دوو وشەی ناوەکە بگەڕێیت. هەر ئەنجامێک لینکی فایلی فەرمیی سەرچاوەکەی لەگەڵدایە.",
     statRecords: "کۆی ناوە تۆمارکراوەکان",
     statSources: "فایل و لیستی فەرمی",
-    statErbil: "تۆمارەکانی هەولێر",
-    statSuli: "تۆمارەکانی سلێمانی",
+    statSectors: "کەرت و ناوچەکان",
+    overviewHeading: "ژمارەی نزیککراوەی زەوییەکان بەپێی کەرت",
+    overviewSub:
+      "دابەشبوونی ژمارەی نزیککراوەی پارچە زەوییەکان بەپێی پارێزگا و قۆناغ. کلیک لە هەر کەرتێک بکە بۆ گەڕان لەو کەرتەدا.",
+    allPhases: "هەموو قۆناغەکان",
+    estTotalLabel: "کۆی نزیککراوە:",
+    plotsWord: "پارچە زەوی",
+    overviewEmpty: "هێشتا لیستی ئەم پارێزگایە/ئیدارەیە زیاد نەکراوە.",
+    overviewFootnote:
+      "ئەم ژمارانە تەنها خەمڵاندنن (نزیککراونەتەوە بۆ نزیکترین ١٠٠) لەسەر بنەمای لیستە گشتییە کۆکراوەکان و ژمارەی فەرمیی کۆتایی نین.",
     sourcesHeading: "سەرچاوە و لیستە فەرمییەکان",
     sourcesSub:
       "هەموو زانیارییەکان لە فایلە بڵاوکراوەکانی شارەوانییەکان و میدیاکان کۆکراونەتەوە. کلیک لە هەر فایلێک بکە بۆ بینینی سەرچاوە ڕەسەنەکە.",
@@ -105,13 +133,15 @@ const COPY = {
     brandTitle: "KRG Land Finder",
     brandSub: "Employee Land Lists (2024 – 2026)",
     tabSearch: "Search",
+    tabOverview: "Overview",
     tabSources: "Sources",
     langToggle: "کوردی",
     heroTitle: "Find Your Name in KRG Employee Land Lists",
     heroSubtitle:
       "Instant search across published municipality spreadsheets & PDFs with clickable official source attribution and approximate sector maps.",
     searchPlaceholder: "Enter full or partial name...",
-    allGovs: "All Governorates",
+    allGovs: "All Governorates & Administrations",
+    comingSoon: "Not released yet",
     erbil: "Erbil",
     suli: "Sulaymaniyah",
     allSources: "All phases & files",
@@ -144,8 +174,16 @@ const COPY = {
       "Search by full or partial name. Every result includes clickable tags linking straight back to the original official file.",
     statRecords: "Total Indexed Names",
     statSources: "Official Source Files",
-    statErbil: "Erbil Records",
-    statSuli: "Sulaymaniyah Records",
+    statSectors: "Indexed Sectors",
+    overviewHeading: "Estimated Lands by Location",
+    overviewSub:
+      "Approximate distribution of indexed plots by sector. Filter by governorate or phase, or click any sector bar to search within it.",
+    allPhases: "All Phases",
+    estTotalLabel: "Estimated total:",
+    plotsWord: "plots",
+    overviewEmpty: "No lists have been added for this governorate/administration yet.",
+    overviewFootnote:
+      "Counts are rounded estimates (nearest 100) derived from indexed public lists and are not official government totals.",
     sourcesHeading: "Sources & Attribution",
     sourcesSub:
       "All records are aggregated from publicly released municipality spreadsheets, PDFs, and media links. Click any file below to verify the original source.",
@@ -179,6 +217,9 @@ export default function LandFinderApp() {
   const [sources, setSources] = useState<SourceMeta[]>([]);
   const [stats, setStats] = useState<StatsMeta | null>(null);
   const [sectors, setSectors] = useState<SectorFilterOption[]>([]);
+  const [sectorBreakdown, setSectorBreakdown] = useState<SectorPhaseRow[]>([]);
+  const [overviewGov, setOverviewGov] = useState("");
+  const [overviewPhase, setOverviewPhase] = useState("");
 
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [totalMatches, setTotalMatches] = useState(0);
@@ -211,7 +252,7 @@ export default function LandFinderApp() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Load metadata, sources, and sectors once
+  // Load metadata, sources, sectors, and breakdown once
   useEffect(() => {
     fetch("/api/meta")
       .then((r) => r.json())
@@ -219,6 +260,7 @@ export default function LandFinderApp() {
         if (data.sources) setSources(data.sources);
         if (data.stats) setStats(data.stats);
         if (data.sectors) setSectors(data.sectors);
+        if (data.sectorBreakdown) setSectorBreakdown(data.sectorBreakdown);
       })
       .catch((err) => console.error("Failed to load meta:", err));
   }, []);
@@ -310,6 +352,16 @@ export default function LandFinderApp() {
               <button
                 type="button"
                 role="tab"
+                aria-selected={tab === "overview"}
+                className={`nav-tab ${tab === "overview" ? "active" : ""}`}
+                onClick={() => setTab("overview")}
+              >
+                <BarChart3 size={15} />
+                {t.tabOverview}
+              </button>
+              <button
+                type="button"
+                role="tab"
                 aria-selected={tab === "sources"}
                 className={`nav-tab ${tab === "sources" ? "active" : ""}`}
                 onClick={() => setTab("sources")}
@@ -362,45 +414,30 @@ export default function LandFinderApp() {
               </div>
 
               <div className="filters-row">
-                <div className="gov-pills">
-                  <button
-                    type="button"
-                    className={`filter-pill ${governorate === "" ? "active" : ""}`}
-                    onClick={() => {
-                      setGovernorate("");
+                <div className="filter-controls" style={{ width: "100%" }}>
+                  {/* Governorate / Administration filter (all 8 KRG governorates & administrations) */}
+                  <select
+                    id="gov-filter-select"
+                    className="source-select"
+                    value={governorate}
+                    onChange={(e) => {
+                      setGovernorate(e.target.value);
                       setSourceId("");
                       setSelectedSectors([]);
                     }}
                   >
-                    {t.allGovs}
-                  </button>
-                  <button
-                    type="button"
-                    className={`filter-pill ${governorate === "Erbil" ? "active" : ""}`}
-                    onClick={() => {
-                      setGovernorate("Erbil");
-                      setSourceId("");
-                      setSelectedSectors([]);
-                    }}
-                  >
-                    {t.erbil}
-                  </button>
-                  <button
-                    type="button"
-                    className={`filter-pill ${
-                      governorate === "Sulaymaniyah" ? "active" : ""
-                    }`}
-                    onClick={() => {
-                      setGovernorate("Sulaymaniyah");
-                      setSourceId("");
-                      setSelectedSectors([]);
-                    }}
-                  >
-                    {t.suli}
-                  </button>
-                </div>
+                    <option value="">{t.allGovs}</option>
+                    {KRG_REGIONS.map((reg) => {
+                      const hasData = (stats?.by_governorate[reg.id] ?? 0) > 0;
+                      const label = lang === "ku" ? reg.nameKu : reg.nameEn;
+                      return (
+                        <option key={reg.id} value={reg.id} disabled={!hasData}>
+                          {hasData ? label : `${label} (${t.comingSoon})`}
+                        </option>
+                      );
+                    })}
+                  </select>
 
-                <div className="filter-controls">
                   {/* Multi-select Sector Picker */}
                   <div className="sector-picker-wrap" ref={sectorPickerRef}>
                     <button
@@ -653,24 +690,183 @@ export default function LandFinderApp() {
                       <div className="stat-label">{t.statSources}</div>
                     </div>
                     <div className="stat-tile">
-                      <div className="stat-value">
-                        {(stats.by_governorate.Erbil ?? 0).toLocaleString()}
-                      </div>
-                      <div className="stat-label">{t.statErbil}</div>
-                    </div>
-                    <div className="stat-tile">
-                      <div className="stat-value">
-                        {(
-                          stats.by_governorate.Sulaymaniyah ?? 0
-                        ).toLocaleString()}
-                      </div>
-                      <div className="stat-label">{t.statSuli}</div>
+                      <div className="stat-value">{sectors.length}</div>
+                      <div className="stat-label">{t.statSectors}</div>
                     </div>
                   </div>
                 )}
               </>
             )}
           </>
+        ) : tab === "overview" ? (
+          (() => {
+            const govRows = overviewGov
+              ? sectorBreakdown.filter((r) => r.governorateEn === overviewGov)
+              : sectorBreakdown;
+
+            // Distinct phases for the selected governorate
+            const phaseMap = new Map<string, string>();
+            for (const r of govRows) {
+              if (!phaseMap.has(r.phaseEn)) phaseMap.set(r.phaseEn, r.phaseKu);
+            }
+            const availablePhases = Array.from(phaseMap.entries());
+
+            const filteredRows = overviewPhase
+              ? govRows.filter((r) => r.phaseEn === overviewPhase)
+              : govRows;
+
+            // Aggregate by sector
+            const aggMap = new Map<
+              string,
+              { id: string; nameKu: string; nameEn: string; gov: string; count: number }
+            >();
+            for (const r of filteredRows) {
+              const ex = aggMap.get(r.sectorId);
+              if (ex) {
+                ex.count += r.count;
+              } else {
+                aggMap.set(r.sectorId, {
+                  id: r.sectorId,
+                  nameKu: r.nameKu,
+                  nameEn: r.nameEn,
+                  gov: r.governorateEn,
+                  count: r.count,
+                });
+              }
+            }
+            const chartRows = Array.from(aggMap.values()).sort(
+              (a, b) => b.count - a.count
+            );
+            const totalCount = chartRows.reduce((acc, r) => acc + r.count, 0);
+            const maxCount = chartRows[0]?.count ?? 1;
+            const selectedReg = KRG_REGIONS.find((r) => r.id === overviewGov);
+
+            return (
+              <section>
+                <div className="hero-section" style={{ marginBottom: "1.25rem" }}>
+                  <h1 className="hero-title">{t.overviewHeading}</h1>
+                  <p className="hero-subtitle">{t.overviewSub}</p>
+
+                  {/* All KRG Governorates & Administrations filter */}
+                  <div className="filter-controls">
+                    <select
+                      id="overview-gov-select"
+                      className="source-select"
+                      value={overviewGov}
+                      onChange={(e) => {
+                        setOverviewGov(e.target.value);
+                        setOverviewPhase("");
+                      }}
+                    >
+                      <option value="">{t.allGovs}</option>
+                      {KRG_REGIONS.map((reg) => {
+                        const hasData = (stats?.by_governorate[reg.id] ?? 0) > 0;
+                        const label = lang === "ku" ? reg.nameKu : reg.nameEn;
+                        return (
+                          <option key={reg.id} value={reg.id} disabled={!hasData}>
+                            {hasData ? label : `${label} (${t.comingSoon})`}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+
+                  {/* Phase buttons */}
+                  {availablePhases.length > 1 && (
+                    <div className="phase-pills">
+                      <button
+                        type="button"
+                        className={`phase-pill ${
+                          overviewPhase === "" ? "active" : ""
+                        }`}
+                        onClick={() => setOverviewPhase("")}
+                      >
+                        {t.allPhases}
+                      </button>
+                      {availablePhases.map(([pEn, pKu]) => (
+                        <button
+                          key={pEn}
+                          type="button"
+                          className={`phase-pill ${
+                            overviewPhase === pEn ? "active" : ""
+                          }`}
+                          onClick={() => setOverviewPhase(pEn)}
+                        >
+                          {lang === "ku" ? pKu : pEn}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="chart-card">
+                  <div className="chart-header">
+                    <div className="chart-title">
+                      {selectedReg
+                        ? lang === "ku"
+                          ? selectedReg.nameKu
+                          : selectedReg.nameEn
+                        : t.allGovs}
+                      {overviewPhase
+                        ? ` • ${
+                            lang === "ku"
+                              ? phaseMap.get(overviewPhase) ?? overviewPhase
+                              : overviewPhase
+                          }`
+                        : ""}
+                    </div>
+                    <div className="chart-total">
+                      {t.estTotalLabel} {roundEstimate(totalCount)} {t.plotsWord}
+                    </div>
+                  </div>
+
+                  <div className="chart-list">
+                    {chartRows.map((row) => {
+                      const pct =
+                        totalCount > 0
+                          ? Math.round((row.count / totalCount) * 100)
+                          : 0;
+                      const barWidth = Math.max(
+                        3,
+                        Math.round((row.count / maxCount) * 100)
+                      );
+                      return (
+                        <button
+                          key={row.id}
+                          type="button"
+                          className="chart-row"
+                          onClick={() => {
+                            setGovernorate(row.gov);
+                            setSelectedSectors([row.id]);
+                            setSourceId("");
+                            setTab("search");
+                          }}
+                        >
+                          <div className="chart-row-top">
+                            <span className="chart-row-name">
+                              {lang === "ku" ? row.nameKu : row.nameEn}
+                            </span>
+                            <span className="chart-row-val">
+                              {roundEstimate(row.count)}
+                              <span className="chart-row-pct">({pct}%)</span>
+                            </span>
+                          </div>
+                          <div className="chart-track">
+                            <div
+                              className="chart-fill"
+                              style={{ width: `${barWidth}%` }}
+                            />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="chart-footnote">{t.overviewFootnote}</div>
+                </div>
+              </section>
+            );
+          })()
         ) : (
           <section>
             <div className="hero-section" style={{ marginBottom: "1.25rem" }}>
