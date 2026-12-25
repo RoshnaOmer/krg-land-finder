@@ -77,15 +77,38 @@ export default function OverviewMap({
 
     for (const pt of points) {
       bounds.push([pt.lat, pt.lng]);
-      const ratio = Math.sqrt(pt.count / maxCount);
-      const radius = Math.round(9 + ratio * 22);
+      const intensity = pt.count / maxCount;
+      const radius = Math.round(9 + Math.sqrt(intensity) * 22);
+
+      // 4-step monochrome intensity ramp with transparency so map labels underneath stay readable
+      let fillColor = "#a1a1aa";
+      let strokeColor = "#52525b";
+      let fillOpacity = 0.28;
+      let weight = 1.75;
+
+      if (intensity >= 0.75) {
+        fillColor = "#09090b";
+        strokeColor = "#09090b";
+        fillOpacity = 0.52;
+        weight = 2.5;
+      } else if (intensity >= 0.45) {
+        fillColor = "#27272a";
+        strokeColor = "#18181b";
+        fillOpacity = 0.44;
+        weight = 2.2;
+      } else if (intensity >= 0.2) {
+        fillColor = "#52525b";
+        strokeColor = "#27272a";
+        fillOpacity = 0.36;
+        weight = 2;
+      }
 
       const marker = L.circleMarker([pt.lat, pt.lng], {
         radius,
-        color: "#18181b",
-        weight: 2,
-        fillColor: "#27272a",
-        fillOpacity: 0.35,
+        color: strokeColor,
+        weight,
+        fillColor,
+        fillOpacity,
       }).addTo(layer);
 
       const popupEl = document.createElement("div");

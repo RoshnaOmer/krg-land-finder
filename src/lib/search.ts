@@ -209,11 +209,19 @@ export interface SearchOptions {
   limit?: number;
 }
 
+export interface SearchFacets {
+  governorates: Record<string, number>;
+  municipalities: Record<string, number>;
+  sectors: Record<string, number>;
+  sources: Record<string, number>;
+}
+
 export function searchRecords(opts: SearchOptions): {
   results: SearchResultItem[];
   totalMatches: number;
   normalizedQuery: string;
   tookMs: number;
+  facets: SearchFacets;
 } {
   const t0 = performance.now();
   const { records, sourcesById } = loadData();
@@ -222,12 +230,20 @@ export function searchRecords(opts: SearchOptions): {
   const limit = Math.min(Math.max(opts.limit ?? 60, 1), 150);
   const sort: SortMode = opts.sort ?? "relevance";
 
+  const emptyFacets: SearchFacets = {
+    governorates: {},
+    municipalities: {},
+    sectors: {},
+    sources: {},
+  };
+
   if (!normQ || normQ.length < 2) {
     return {
       results: [],
       totalMatches: 0,
       normalizedQuery: normQ,
       tookMs: Math.round(performance.now() - t0),
+      facets: emptyFacets,
     };
   }
 
@@ -241,16 +257,15 @@ export function searchRecords(opts: SearchOptions): {
   const matched: Array<{ score: number; rec: RawRecord }> = [];
   let totalMatches = 0;
 
+  const facets: SearchFacets = {
+    governorates: {},
+    municipalities: {},
+    sectors: {},
+    sources: {},
+  };
+
   for (let i = 0; i < records.length; i++) {
     const rec = records[i];
-    if (srcFilter && rec.sourceId !== srcFilter) continue;
-    if (sectorSet && !sectorSet.has(rec.sectorId)) continue;
-    if (govFilter || muniFilter) {
-      const src = sourcesById.get(rec.sourceId);
-      if (!src) continue;
-      if (govFilter && src.governorate_en !== govFilter) continue;
-      if (muniFilter && src.municipality_en !== muniFilter) continue;
-    }
 
     // Match every token in any order; also check space-collapsed form so e.g. دەرباز matches دە رباز
     let allMatch = true;
@@ -267,6 +282,34 @@ export function searchRecords(opts: SearchOptions): {
       }
     }
     if (!allMatch) continue;
+
+    const src = sourcesById.get(rec.sourceId);
+    if (!src) continue;
+
+    // Tally hierarchical facets for this query so dropdowns only show options present in matches
+    facets.governorates[src.governorate_en] =
+      (facets.governorates[src.governorate_en] ?? 0) + 1;
+
+    if (!govFilter || src.governorate_en === govFilter) {
+      facets.municipalities[src.municipality_en] =
+        (facets.municipalities[src.municipality_en] ?? 0) + 1;
+
+      if (!muniFilter || src.municipality_en === muniFilter) {
+        facets.sources[rec.sourceId] = (facets.sources[rec.sourceId] ?? 0) + 1;
+        if (!srcFilter || rec.sourceId === srcFilter) {
+          if (rec.sectorId) {
+            facets.sectors[rec.sectorId] =
+              (facets.sectors[rec.sectorId] ?? 0) + 1;
+          }
+        }
+      }
+    }
+
+    // Apply active filters to the result list
+    if (govFilter && src.governorate_en !== govFilter) continue;
+    if (muniFilter && src.municipality_en !== muniFilter) continue;
+    if (srcFilter && rec.sourceId !== srcFilter) continue;
+    if (sectorSet && !sectorSet.has(rec.sectorId)) continue;
 
     totalMatches++;
     let score = usedCompact ? 1 : 2;
@@ -345,5 +388,6 @@ export function searchRecords(opts: SearchOptions): {
     totalMatches,
     normalizedQuery: normQ,
     tookMs: Math.round(performance.now() - t0),
+    facets,
   };
 }

@@ -16,6 +16,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import type {
+  SearchFacets,
   SearchResultItem,
   SectorFilterOption,
   SectorPhaseRow,
@@ -91,6 +92,9 @@ const COPY = {
     sectorsSelected: "کەرت هەڵبژێردراوە",
     sectorsTitle: "هەڵبژاردنی کەرتەکان",
     clearAll: "سڕینەوەی هەمووی",
+    clearFilters: "پاککردنەوەی فلتەرەکان",
+    legendLow: "کەمتر",
+    legendHigh: "زیاتر",
     searchHint:
       "دەتوانیت هەر بەشێکی ناوەکە بە هەر ڕیزبەندییەک بنووسیت (بۆ نموونە ناوی یەکەم و باپیر). جیاوازیی پیتەکانی (ک/ك، ی/ي/ێ، ە/هـ/ة) بە خۆکار چارەسەر دەکرێت.",
     searching: "دەگەڕێت...",
@@ -171,6 +175,9 @@ const COPY = {
     sectorsSelected: "sectors",
     sectorsTitle: "Filter by sector",
     clearAll: "Clear all",
+    clearFilters: "Clear filters",
+    legendLow: "Lower",
+    legendHigh: "Higher",
     searchHint:
       "Search any parts of the name in any order (e.g., first & last). Automatically normalizes ک/ك, ی/ي/ێ, and ە/ه/ة variations.",
     searching: "Searching...",
@@ -257,6 +264,7 @@ export default function LandFinderApp() {
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [totalMatches, setTotalMatches] = useState(0);
   const [tookMs, setTookMs] = useState(0);
+  const [facets, setFacets] = useState<SearchFacets | null>(null);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
@@ -304,6 +312,7 @@ export default function LandFinderApp() {
     if (trimmed.length < 2) {
       setResults([]);
       setTotalMatches(0);
+      setFacets(null);
       setHasSearched(false);
       setLoading(false);
       return;
@@ -327,6 +336,7 @@ export default function LandFinderApp() {
         setResults(data.results ?? []);
         setTotalMatches(data.totalMatches ?? 0);
         setTookMs(data.tookMs ?? 0);
+        setFacets(data.facets ?? null);
         setHasSearched(true);
       } catch (err: unknown) {
         if ((err as { name?: string })?.name !== "AbortError") {
@@ -343,12 +353,21 @@ export default function LandFinderApp() {
     };
   }, [query, governorate, municipality, sourceId, selectedSectors, sort]);
 
-  // Distinct municipalities available for the selected governorate in Search
+  const activeFacets = hasSearched && facets ? facets : null;
+  const hasActiveFilters = Boolean(
+    governorate || municipality || sourceId || selectedSectors.length > 0
+  );
+
+  // Distinct municipalities available for the selected governorate in Search (scoped to matches when searching)
   const searchMunis = (() => {
     if (!governorate) return [];
     const map = new Map<string, string>();
     for (const s of sources) {
-      if (s.governorate_en === governorate && !map.has(s.municipality_en)) {
+      if (s.governorate_en !== governorate) continue;
+      if (activeFacets && !(activeFacets.municipalities[s.municipality_en] > 0) && s.municipality_en !== municipality) {
+        continue;
+      }
+      if (!map.has(s.municipality_en)) {
         map.set(s.municipality_en, s.municipality_ku);
       }
     }
@@ -358,6 +377,9 @@ export default function LandFinderApp() {
   const filteredSources = sources.filter((s) => {
     if (governorate && s.governorate_en !== governorate) return false;
     if (municipality && s.municipality_en !== municipality) return false;
+    if (activeFacets && !(activeFacets.sources[s.id] > 0) && s.id !== sourceId) {
+      return false;
+    }
     return true;
   });
 
@@ -365,7 +387,7 @@ export default function LandFinderApp() {
     ? sources.find((s) => s.id === sourceId) ?? null
     : null;
 
-  // Build hierarchical sector groups scoped by Governorate -> Municipality -> Phase
+  // Build hierarchical sector groups scoped by Governorate -> Municipality -> Phase (and active search facets)
   const filteredSectorGroups = (() => {
     const groupMap = new Map<
       string,
@@ -386,6 +408,13 @@ export default function LandFinderApp() {
       ) {
         continue;
       }
+      if (
+        activeFacets &&
+        !(activeFacets.sectors[r.sectorId] > 0) &&
+        !selectedSectors.includes(r.sectorId)
+      ) {
+        continue;
+      }
 
       let grp = groupMap.get(r.municipalityEn);
       if (!grp) {
@@ -397,14 +426,17 @@ export default function LandFinderApp() {
         groupMap.set(r.municipalityEn, grp);
       }
       const ex = grp.sectors.get(r.sectorId);
+      const countVal = activeFacets
+        ? activeFacets.sectors[r.sectorId] ?? 0
+        : r.count;
       if (ex) {
-        ex.count += r.count;
+        if (!activeFacets) ex.count += r.count;
       } else {
         grp.sectors.set(r.sectorId, {
           id: r.sectorId,
           nameKu: r.nameKu,
           nameEn: r.nameEn,
-          count: r.count,
+          count: countVal,
         });
       }
     }
@@ -514,7 +546,7 @@ export default function LandFinderApp() {
 
               <div className="filters-row">
                 <div className="filter-controls" style={{ width: "100%" }}>
-                  {/* Governorate / Administration filter (all 8 KRG governorates & administrations) */}
+                  {/* Governorate / Administration filter (scoped to matches when searching) */}
                   <select
                     id="gov-filter-select"
                     className="source-select"
@@ -528,8 +560,17 @@ export default function LandFinderApp() {
                   >
                     <option value="">{t.allGovs}</option>
                     {KRG_REGIONS.map((reg) => {
-                      const hasData = (stats?.by_governorate[reg.id] ?? 0) > 0;
                       const label = lang === "ku" ? reg.nameKu : reg.nameEn;
+                      if (activeFacets) {
+                        const matchCount = activeFacets.governorates[reg.id] ?? 0;
+                        if (matchCount === 0 && governorate !== reg.id) return null;
+                        return (
+                          <option key={reg.id} value={reg.id}>
+                            {label} ({matchCount.toLocaleString()})
+                          </option>
+                        );
+                      }
+                      const hasData = (stats?.by_governorate[reg.id] ?? 0) > 0;
                       return (
                         <option key={reg.id} value={reg.id} disabled={!hasData}>
                           {hasData ? label : `${label} (${t.comingSoon})`}
@@ -538,7 +579,7 @@ export default function LandFinderApp() {
                     })}
                   </select>
 
-                  {/* Sub-lookup: Municipality (appears when governorate has multiple municipalities, e.g. Erbil City vs Daratu) */}
+                  {/* Sub-lookup: Municipality (appears when governorate has multiple municipalities) */}
                   {searchMunis.length > 1 && (
                     <select
                       id="muni-filter-select"
@@ -551,11 +592,17 @@ export default function LandFinderApp() {
                       }}
                     >
                       <option value="">{t.allMunis}</option>
-                      {searchMunis.map(([mEn, mKu]) => (
-                        <option key={mEn} value={mEn}>
-                          {lang === "ku" ? mKu : mEn}
-                        </option>
-                      ))}
+                      {searchMunis.map(([mEn, mKu]) => {
+                        const mLabel = lang === "ku" ? mKu : mEn;
+                        const cnt = activeFacets?.municipalities[mEn];
+                        return (
+                          <option key={mEn} value={mEn}>
+                            {cnt !== undefined
+                              ? `${mLabel} (${cnt.toLocaleString()})`
+                              : mLabel}
+                          </option>
+                        );
+                      })}
                     </select>
                   )}
 
@@ -634,13 +681,35 @@ export default function LandFinderApp() {
                     }}
                   >
                     <option value="">{t.allSources}</option>
-                    {filteredSources.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {lang === "ku" ? s.title_ku : s.title_en} (
-                        {s.record_count.toLocaleString()})
-                      </option>
-                    ))}
+                    {filteredSources.map((s) => {
+                      const cnt = activeFacets
+                        ? activeFacets.sources[s.id] ?? 0
+                        : s.record_count;
+                      return (
+                        <option key={s.id} value={s.id}>
+                          {lang === "ku" ? s.title_ku : s.title_en} (
+                          {cnt.toLocaleString()})
+                        </option>
+                      );
+                    })}
                   </select>
+
+                  {/* 1-click Clear all filters button */}
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      className="clear-filters-btn"
+                      onClick={() => {
+                        setGovernorate("");
+                        setMunicipality("");
+                        setSourceId("");
+                        setSelectedSectors([]);
+                      }}
+                    >
+                      <X size={14} />
+                      {t.clearFilters}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1177,7 +1246,49 @@ export default function LandFinderApp() {
                         setTab("search");
                       }}
                     />
-                    <div className="chart-footnote" style={{ marginTop: "0.75rem" }}>
+                    <div className="map-legend">
+                      <span className="map-legend-ramp">
+                        <span>{t.legendLow}</span>
+                        <span
+                          className="legend-dot"
+                          style={{
+                            width: 10,
+                            height: 10,
+                            background: "rgba(161, 161, 170, 0.35)",
+                            border: "1.5px solid #52525b",
+                          }}
+                        />
+                        <span
+                          className="legend-dot"
+                          style={{
+                            width: 13,
+                            height: 13,
+                            background: "rgba(82, 82, 91, 0.42)",
+                            border: "1.5px solid #27272a",
+                          }}
+                        />
+                        <span
+                          className="legend-dot"
+                          style={{
+                            width: 16,
+                            height: 16,
+                            background: "rgba(39, 39, 42, 0.48)",
+                            border: "1.5px solid #18181b",
+                          }}
+                        />
+                        <span
+                          className="legend-dot"
+                          style={{
+                            width: 19,
+                            height: 19,
+                            background: "rgba(9, 9, 11, 0.56)",
+                            border: "2px solid #09090b",
+                          }}
+                        />
+                        <span>{t.legendHigh}</span>
+                      </span>
+                    </div>
+                    <div className="chart-footnote" style={{ marginTop: "0.55rem" }}>
                       {t.overviewMapNote}
                     </div>
                   </div>
