@@ -28,7 +28,7 @@ OUT_SOURCES_JSON = ROOT / "data" / "sources.json"
 OUT_STATS_JSON = ROOT / "data" / "stats.json"
 
 
-# Kurdish / Arabic character normalization for search matching
+# Minimal Kurdish / Arabic Unicode normalization (only K, E/Y, H/A+ZWNJ, Alef, digits)
 _CHAR_MAP = str.maketrans({
     "ك": "ک",
     "ي": "ی",
@@ -42,22 +42,6 @@ _CHAR_MAP = str.maketrans({
     "ة": "ە",
     "ه": "ە",
     "ھ": "ە",
-    "ؤ": "و",
-    "ۆ": "و",
-    "ڕ": "ر",
-    "ڵ": "ل",
-    "ڤ": "ف",
-    "پ": "ب",
-    "چ": "ج",
-    "ژ": "ز",
-    "گ": "ک",
-    # Arabic emphatics -> Kurdish plain equivalents (e.g. قصیدە <-> قەسیدە, صالح <-> ساڵح)
-    "ص": "س",
-    "ث": "س",
-    "ط": "ت",
-    "ض": "ز",
-    "ظ": "ز",
-    "ذ": "ز",
     # Arabic-Indic & Eastern Arabic digits -> ASCII
     "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
     "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
@@ -92,18 +76,8 @@ def normalize_search(text: str) -> str:
     s = s.replace("ه\u200c", "ە").replace("ھ\u200c", "ە")
     s = _DIACRITICS_RE.sub("", s)
     s = s.translate(_CHAR_MAP)
-    # Collapse repeated 'و'
-    s = re.sub(r"وو+", "و", s)
-    # Remove punctuation except spaces and alphanumeric
     s = re.sub(r"[^\w\s]", " ", s)
-    # Strip non-initial 'ە' per word so Kurdish vowels match Arabic consonant spelling
-    # (e.g. قەسیدە <-> قصیدە, محەمەد <-> محمد, عەزیز <-> عزیز) while keeping word-initial ه
-    words = []
-    for w in s.split():
-        if len(w) > 1:
-            w = w[0] + w[1:].replace("ە", "")
-        words.append(w)
-    return " ".join(words)
+    return _MULTISPACE_RE.sub(" ", s).strip()
 
 
 def is_header_or_noise(name: str) -> bool:

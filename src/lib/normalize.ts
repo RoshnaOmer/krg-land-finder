@@ -1,5 +1,6 @@
 /**
- * Kurdish (Sorani) & Arabic Unicode normalizer for land-record name search.
+ * Minimal Kurdish (Sorani) & Arabic Unicode normalizer for land-record name search.
+ * Only normalizes H/A + ZWNJ (ە/ه/ھ/ة), K (ك/ک), E/Y (ي/ى/ێ/ئ/ی), Alef, diacritics, and digits.
  * Must stay in sync with scripts/ingest.py `normalize_search`.
  */
 
@@ -16,22 +17,6 @@ const CHAR_MAP: Record<string, string> = {
   "ة": "ە",
   "ه": "ە",
   "ھ": "ە",
-  "ؤ": "و",
-  "ۆ": "و",
-  "ڕ": "ر",
-  "ڵ": "ل",
-  "ڤ": "ف",
-  "پ": "ب",
-  "چ": "ج",
-  "ژ": "ز",
-  "گ": "ک",
-  // Arabic emphatics -> Kurdish plain equivalents (e.g. قصیدە <-> قەسیدە, صالح <-> ساڵح)
-  "ص": "س",
-  "ث": "س",
-  "ط": "ت",
-  "ض": "ز",
-  "ظ": "ز",
-  "ذ": "ز",
   "٠": "0",
   "١": "1",
   "٢": "2",
@@ -66,15 +51,6 @@ export function normalizeQuery(input: string): string {
   for (const ch of s) {
     mapped += CHAR_MAP[ch] ?? ch;
   }
-  mapped = mapped.replace(/وو+/g, "و");
   mapped = mapped.replace(/[^\p{L}\p{N}\s]/gu, " ");
-
-  // Strip non-initial 'ە' per word so Kurdish vowel spelling matches Arabic consonant spelling
-  const words = mapped
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => (w.length > 1 ? w[0] + w.slice(1).replace(/ە/g, "") : w));
-
-  return words.join(" ");
+  return mapped.replace(/\s+/g, " ").trim();
 }
