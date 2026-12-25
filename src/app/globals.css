@@ -1,20 +1,20 @@
 :root {
-  --bg: #f6f4ee;
+  --bg: #f7f8f9;
   --surface: #ffffff;
-  --surface-muted: #f0ede5;
-  --ink: #162420;
-  --ink-secondary: #4a5a54;
-  --ink-muted: #6d7c76;
-  --border: #e3ded2;
-  --border-strong: #cfc8b8;
-  --primary: #14533c;
-  --primary-hover: #0e3f2d;
-  --primary-soft: #e6f2ed;
-  --accent: #b45309;
-  --accent-soft: #fef3c7;
-  --shadow-sm: 0 1px 2px rgba(22, 36, 32, 0.05);
-  --shadow-md: 0 6px 20px rgba(22, 36, 32, 0.07);
-  --shadow-lg: 0 18px 44px rgba(22, 36, 32, 0.14);
+  --surface-muted: #f1f2f4;
+  --ink: #18181b;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --primary: #18181b;
+  --primary-hover: #27272a;
+  --primary-soft: #f4f4f5;
+  --accent: #3f3f46;
+  --accent-soft: #f4f4f5;
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-md: 0 6px 20px rgba(24, 24, 27, 0.06);
+  --shadow-lg: 0 18px 44px rgba(24, 24, 27, 0.14);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
@@ -211,7 +211,7 @@ select {
   font-size: 1.05rem;
   border: 2px solid var(--border-strong);
   border-radius: var(--radius-md);
-  background: #fbfaf7;
+  background: #fafafa;
   color: var(--ink);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
@@ -220,7 +220,7 @@ select {
 .search-input:focus {
   border-color: var(--primary);
   background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(20, 83, 60, 0.1);
+  box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.08);
 }
 
 .clear-btn {
@@ -363,9 +363,9 @@ select {
 }
 
 .plot-badge {
-  background: var(--accent-soft);
-  color: #92400e;
-  border: 1px solid #fde68a;
+  background: #18181b;
+  color: #ffffff;
+  border: 1px solid #18181b;
   padding: 0.28rem 0.7rem;
   border-radius: 8px;
   font-size: 0.88rem;
@@ -373,9 +373,9 @@ select {
 }
 
 .sector-badge {
-  background: var(--primary-soft);
-  color: var(--primary);
-  border: 1px solid #cce6db;
+  background: #f4f4f5;
+  color: #27272a;
+  border: 1px solid #d4d4d8;
   padding: 0.28rem 0.7rem;
   border-radius: 8px;
   font-size: 0.88rem;
@@ -636,9 +636,9 @@ select {
 }
 
 .approx-notice {
-  background: var(--accent-soft);
-  border: 1px solid #fde68a;
-  color: #92400e;
+  background: #f4f4f5;
+  border: 1px solid #d4d4d8;
+  color: #3f3f46;
   border-radius: var(--radius-sm);
   padding: 0.65rem 0.85rem;
   font-size: 0.83rem;

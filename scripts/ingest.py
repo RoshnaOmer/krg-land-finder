@@ -51,6 +51,13 @@ _CHAR_MAP = str.maketrans({
     "چ": "ج",
     "ژ": "ز",
     "گ": "ک",
+    # Arabic emphatics -> Kurdish plain equivalents (e.g. قصیدە <-> قەسیدە, صالح <-> ساڵح)
+    "ص": "س",
+    "ث": "س",
+    "ط": "ت",
+    "ض": "ز",
+    "ظ": "ز",
+    "ذ": "ز",
     # Arabic-Indic & Eastern Arabic digits -> ASCII
     "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
     "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
@@ -67,7 +74,9 @@ def clean_display(text: str | None, fix_alik: bool = False) -> str:
         return ""
     s = unicodedata.normalize("NFKC", str(text))
     s = s.replace("\u0640", "")  # strip tatweel
-    s = s.replace("\u200c", "")  # strip ZWNJ
+    # Convert Arabic ه + ZWNJ (legacy Kurdish typing for ە) to proper Kurdish ە BEFORE stripping ZWNJ
+    s = s.replace("ه\u200c", "ە").replace("ھ\u200c", "ە")
+    s = s.replace("\u200c", "")  # strip remaining stray ZWNJ
     s = s.replace("\u200f", "").replace("\u200e", "").replace("\ufeff", "")
     if fix_alik:
         # Phase 5 & Phase 6 PDFs use legacy Kurdish font mapping where ھ -> ە and ض -> ێ
@@ -80,14 +89,21 @@ def normalize_search(text: str) -> str:
     if not text:
         return ""
     s = unicodedata.normalize("NFKC", text).lower()
+    s = s.replace("ه\u200c", "ە").replace("ھ\u200c", "ە")
     s = _DIACRITICS_RE.sub("", s)
     s = s.translate(_CHAR_MAP)
-    # Collapse repeated 'و' and 'ی' slightly for Kurdish/Arabic spelling tolerance
+    # Collapse repeated 'و'
     s = re.sub(r"وو+", "و", s)
     # Remove punctuation except spaces and alphanumeric
     s = re.sub(r"[^\w\s]", " ", s)
-    s = _MULTISPACE_RE.sub(" ", s).strip()
-    return s
+    # Strip non-initial 'ە' per word so Kurdish vowels match Arabic consonant spelling
+    # (e.g. قەسیدە <-> قصیدە, محەمەد <-> محمد, عەزیز <-> عزیز) while keeping word-initial ه
+    words = []
+    for w in s.split():
+        if len(w) > 1:
+            w = w[0] + w[1:].replace("ە", "")
+        words.append(w)
+    return " ".join(words)
 
 
 def is_header_or_noise(name: str) -> bool:

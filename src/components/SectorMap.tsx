@@ -36,9 +36,9 @@ export default function SectorMap({ lat, lng, label, nearest }: SectorMapProps) 
 
     // Soft circle to emphasize approximate sector zone rather than exact parcel pin
     L.circle([lat, lng], {
-      color: "#14533c",
-      fillColor: "#14533c",
-      fillOpacity: 0.16,
+      color: "#27272a",
+      fillColor: "#27272a",
+      fillOpacity: 0.14,
       weight: 2,
       radius: 1200,
     }).addTo(map);
@@ -47,7 +47,7 @@ export default function SectorMap({ lat, lng, label, nearest }: SectorMapProps) 
       radius: 8,
       color: "#ffffff",
       weight: 2.5,
-      fillColor: "#b45309",
+      fillColor: "#18181b",
       fillOpacity: 1,
     }).addTo(map);
 

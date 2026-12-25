@@ -25,6 +25,13 @@ const CHAR_MAP: Record<string, string> = {
   "چ": "ج",
   "ژ": "ز",
   "گ": "ک",
+  // Arabic emphatics -> Kurdish plain equivalents (e.g. قصیدە <-> قەسیدە, صالح <-> ساڵح)
+  "ص": "س",
+  "ث": "س",
+  "ط": "ت",
+  "ض": "ز",
+  "ظ": "ز",
+  "ذ": "ز",
   "٠": "0",
   "١": "1",
   "٢": "2",
@@ -53,6 +60,7 @@ const DIACRITICS_RE =
 export function normalizeQuery(input: string): string {
   if (!input) return "";
   let s = input.normalize("NFKC").toLowerCase();
+  s = s.replace(/ه\u200c/g, "ە").replace(/ھ\u200c/g, "ە");
   s = s.replace(DIACRITICS_RE, "");
   let mapped = "";
   for (const ch of s) {
@@ -60,5 +68,13 @@ export function normalizeQuery(input: string): string {
   }
   mapped = mapped.replace(/وو+/g, "و");
   mapped = mapped.replace(/[^\p{L}\p{N}\s]/gu, " ");
-  return mapped.replace(/\s+/g, " ").trim();
+
+  // Strip non-initial 'ە' per word so Kurdish vowel spelling matches Arabic consonant spelling
+  const words = mapped
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => (w.length > 1 ? w[0] + w.slice(1).replace(/ە/g, "") : w));
+
+  return words.join(" ");
 }
