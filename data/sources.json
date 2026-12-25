@@ -390,7 +390,7 @@
       {
         "label_ku": "تۆڕی میدیایی خەڵک",
         "label_en": "Xelk Media",
-        "url": "https://xelk.org/2025/11/10/24849/"
+        "url": "https://xelk.org/2025/11/10/24914/"
       }
     ]
   },
@@ -518,7 +518,7 @@
       {
         "label_ku": "کوردستان٢٤",
         "label_en": "Kurdistan24",
-        "url": "https://www.kurdistan24.net/ckb/story/914720"
+        "url": "https://www.kurdistan24.net/ckb/story/915268"
       },
       {
         "label_ku": "سپی میدیا",
@@ -563,9 +563,24 @@
         "url": "https://www.rudaw.net/sorani/categories/localnews/1868165"
       },
       {
+        "label_ku": "ئاڤا میدیا",
+        "label_en": "AVA Media",
+        "url": "https://www.youtube.com/watch?v=U-HNfTMrFCw"
+      },
+      {
+        "label_ku": "باسنیوز",
+        "label_en": "BasNews",
+        "url": "https://www.basnews.com/so/babat/917988"
+      },
+      {
         "label_ku": "پایتەخت",
         "label_en": "Paytaxt",
         "url": "https://paytaxt.krd/posts/6446"
+      },
+      {
+        "label_ku": "KDP.info",
+        "label_en": "KDP.info",
+        "url": "https://kdp.info/a/d.aspx?l=13&a=155108"
       },
       {
         "label_ku": "The New Region",
@@ -598,6 +613,75 @@
         "label_ku": "تۆڕی میدیایی خەڵک",
         "label_en": "Xelk Media",
         "url": "https://xelk.org/2025/11/09/24813/"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      }
+    ]
+  },
+  {
+    "id": "erbil-shamamk",
+    "file_type": "pdf",
+    "governorate_ku": "هەولێر",
+    "governorate_en": "Erbil",
+    "municipality_ku": "شارەوانیی شەمامک",
+    "municipality_en": "Shamamk Municipality (Erbil)",
+    "phase_ku": "شەمامک",
+    "phase_en": "Shamamk",
+    "title_ku": "فەرمانبەرانی شەمامک - گەڕەکی فەرمانبەران",
+    "title_en": "Shamamk Employees - Farmanbaran",
+    "published_date": "2025-08-13",
+    "publisher_ku": "شارەوانیی شەمامک",
+    "publisher_en": "Shamamk Municipality",
+    "source_page_url": "https://www.rachlaken.com/details/60379",
+    "file_url": "https://drive.google.com/file/d/1tNtRWVPBSA3xiV5RgE6005KAAUvSPvo_/view",
+    "default_sector": "شەمامک - فەرمانبەران",
+    "default_ministry": "",
+    "record_count": 1757,
+    "articles": [
+      {
+        "label_ku": "ڕاچڵەکین",
+        "label_en": "Rachlaken",
+        "url": "https://www.rachlaken.com/details/60379"
+      },
+      {
+        "label_ku": "کوردستان٢٤",
+        "label_en": "Kurdistan24",
+        "url": "https://www.kurdistan24.net/ckb/story/857619"
+      },
+      {
+        "label_ku": "شارەوانییەکانی هەولێر",
+        "label_en": "Erbil Municipalities FB",
+        "url": "https://www.facebook.com/sharawaniakan.hawler/"
+      }
+    ]
+  },
+  {
+    "id": "erbil-rizgari",
+    "file_type": "pdf",
+    "governorate_ku": "هەولێر",
+    "governorate_en": "Erbil",
+    "municipality_ku": "شارەوانیی ڕزگاری",
+    "municipality_en": "Rizgari Municipality (Erbil)",
+    "phase_ku": "ڕزگاری",
+    "phase_en": "Rizgari",
+    "title_ku": "فەرمانبەرانی ناحیەی ڕزگاری - گەڕەکی فەرمانبەران",
+    "title_en": "Rizgari Employees - Farmanbaran",
+    "published_date": "2025-10-16",
+    "publisher_ku": "شارەوانیی ڕزگاری",
+    "publisher_en": "Rizgari Municipality",
+    "source_page_url": "https://www.rachlaken.com/details/61551",
+    "file_url": "https://drive.google.com/file/d/1gDvlaYnT_7EDegIaLboOfMh7Oe9LmiIO/view",
+    "default_sector": "ڕزگاری - فەرمانبەران",
+    "default_ministry": "",
+    "record_count": 1741,
+    "articles": [
+      {
+        "label_ku": "ڕاچڵەکین",
+        "label_en": "Rachlaken",
+        "url": "https://www.rachlaken.com/details/61551"
       },
       {
         "label_ku": "شارەوانییەکانی هەولێر",
@@ -645,6 +729,16 @@
         "label_ku": "وشە",
         "label_en": "Wishe",
         "url": "https://www.wishe.net/details.aspx?=hewal&jmare=188384&Jor=14"
+      },
+      {
+        "label_ku": "شارپرێس",
+        "label_en": "Sharpress",
+        "url": "https://www.sharpress.net/all-detail.aspx?Jimare=243684"
+      },
+      {
+        "label_ku": "PUKmedia",
+        "label_en": "PUKmedia",
+        "url": "https://www.pukmedia.com/KS/Details/207240"
       }
     ]
   }

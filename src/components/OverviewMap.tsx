@@ -34,11 +34,13 @@ export default function OverviewMap({
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Map<string, L.CircleMarker>>(new Map());
+  const boundsRef = useRef<Array<[number, number]>>([]);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    const el = containerRef.current;
+    if (!el) return;
     if (!mapRef.current) {
-      const map = L.map(containerRef.current, {
+      const map = L.map(el, {
         center: [36.25, 44.15],
         zoom: 9,
         scrollWheelZoom: true,
@@ -53,7 +55,40 @@ export default function OverviewMap({
       mapRef.current = map;
     }
 
+    // When container transitions from display:none (mobile tab switch) to visible,
+    // invalidate Leaflet's cached 0x0 size and re-fit the bubble bounds.
+    let prevW = el.clientWidth;
+    let prevH = el.clientHeight;
+    let rafId = 0;
+    const ro = new ResizeObserver(() => {
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      const wasHidden = prevW === 0 || prevH === 0;
+      const resized = Math.abs(w - prevW) > 10 || Math.abs(h - prevH) > 10;
+      prevW = w;
+      prevH = h;
+      if (w > 0 && h > 0 && (wasHidden || resized)) {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          const map = mapRef.current;
+          if (!map) return;
+          map.invalidateSize(false);
+          const b = boundsRef.current;
+          if (b.length === 1) {
+            map.setView(b[0], 12, { animate: false });
+          } else if (b.length > 1) {
+            map.fitBounds(b, { padding: [36, 36], maxZoom: 12, animate: false });
+          } else {
+            map.setView([36.25, 44.15], 9, { animate: false });
+          }
+        });
+      }
+    });
+    ro.observe(el);
+
     return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
@@ -70,7 +105,10 @@ export default function OverviewMap({
     layer.clearLayers();
     markersRef.current.clear();
 
-    if (points.length === 0) return;
+    if (points.length === 0) {
+      boundsRef.current = [];
+      return;
+    }
 
     const maxCount = Math.max(...points.map((p) => p.count), 1);
     const bounds: Array<[number, number]> = [];
@@ -132,10 +170,15 @@ export default function OverviewMap({
       markersRef.current.set(pt.id, marker);
     }
 
-    if (bounds.length === 1) {
-      map.setView(bounds[0], 12, { animate: true });
-    } else {
-      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 12 });
+    boundsRef.current = bounds;
+    const el = containerRef.current;
+    if (el && el.clientWidth > 0 && el.clientHeight > 0) {
+      map.invalidateSize(false);
+      if (bounds.length === 1) {
+        map.setView(bounds[0], 12, { animate: true });
+      } else {
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 12 });
+      }
     }
   }, [points, resetTick, searchActionLabel, onSelectSector]);
 

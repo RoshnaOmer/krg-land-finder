@@ -177,6 +177,28 @@ export const SECTORS: SectorInfo[] = [
     lng: null,
     aliases: ["ژێنە", "ژینە"],
   },
+  {
+    id: "shamamk",
+    nameKu: "شەمامک - فەرمانبەران",
+    nameEn: "Shamamk (Farmanbaran)",
+    nearestKu: "شارەدێی شەمامک / باشووری ڕۆژئاوای هەولێر",
+    nearestEn: "Shamamk sub-district, SW Erbil",
+    governorateEn: "Erbil",
+    lat: null,
+    lng: null,
+    aliases: ["شەمامک", "شەمامک - فەرمانبەران"],
+  },
+  {
+    id: "rizgari",
+    nameKu: "ڕزگاری - فەرمانبەران",
+    nameEn: "Rizgari (Farmanbaran)",
+    nearestKu: "شارەدێی ڕزگاری (قەزای خەبات) / ڕۆژئاوای هەولێر",
+    nearestEn: "Rizgari sub-district (Khabat), West Erbil",
+    governorateEn: "Erbil",
+    lat: null,
+    lng: null,
+    aliases: ["ڕزگاری", "رزگاری", "ڕزگاری - فەرمانبەران"],
+  },
 
   // --- Sulaymaniyah Governorate ---
   {

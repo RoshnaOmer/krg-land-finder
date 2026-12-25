@@ -152,7 +152,10 @@ const COPY = {
     close: "داخستن",
     footerNote:
       "ئەم ماڵپەڕە پرۆژەیەکی سەربەخۆ و نافەرمییە بۆ ئاسانکاریی گەڕان لە لیستە گشتییە بڵاوکراوەکاندا. تکایە هەمیشە لە ڕێگەی فایلی فەرمی و شارەوانییەوە دڵنیاببەوە.",
+    footerIssueNote:
+      "ئەگەر هەڵەیەکت بینی یان داتایەک هەڵە بوو، تکایە وەک Issue لە GitHub ڕاپۆرتی بکە.",
     githubLink: "لینکی پرۆژەکە لە GitHub",
+    githubIssueLink: "ڕاپۆرتکردنی هەڵە (GitHub Issue)",
   },
   en: {
     brandTitle: "KRG Land Finder",
@@ -235,7 +238,10 @@ const COPY = {
     close: "Close",
     footerNote:
       "Unofficial community aggregator of publicly released municipality land lists. Always verify your allocation with the official file and municipality.",
+    footerIssueNote:
+      "If you find any error or wrong data, please report it as an issue on GitHub.",
     githubLink: "GitHub Project Link",
+    githubIssueLink: "Report an Issue on GitHub",
   },
 } as const;
 
@@ -1382,7 +1388,17 @@ export default function LandFinderApp() {
 
       <footer className="site-footer">
         <p>{t.footerNote}</p>
-        <p style={{ marginTop: "0.45rem" }}>
+        <p style={{ marginTop: "0.35rem" }}>{t.footerIssueNote}</p>
+        <p
+          style={{
+            marginTop: "0.55rem",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "0.45rem 1rem",
+          }}
+        >
           <a
             href="https://github.com/RoshnaOmer/krg-land-finder"
             target="_blank"
@@ -1399,6 +1415,23 @@ export default function LandFinderApp() {
           >
             <ExternalLink size={13} />
             {t.githubLink}
+          </a>
+          <a
+            href="https://github.com/RoshnaOmer/krg-land-finder/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.35rem",
+              fontWeight: 600,
+              color: "var(--ink)",
+              textDecoration: "underline",
+              textUnderlineOffset: "3px",
+            }}
+          >
+            <ExternalLink size={13} />
+            {t.githubIssueLink}
           </a>
         </p>
       </footer>

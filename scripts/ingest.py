@@ -66,6 +66,7 @@ def clean_display(text: str | None, fix_alik: bool = False) -> str:
     s = (
         s.replace("اەلل", "الله")
         .replace("اهلل", "الله")
+        .replace("هللا", "الله")
         .replace("االلە", "الله")
         .replace("االله", "الله")
     )
@@ -339,6 +340,18 @@ def parse_pdf(path: Path, source: dict) -> list[tuple[str, str, str, str, str]]:
                 plot = vals[2]
                 ministry = vals[3]
                 name = vals[7]
+            elif sid == "erbil-shamamk" and ncols >= 8:
+                # [code, code2, neighborhood, plot, ministry, marital, spouse, name, serial]
+                sector = default_sector or vals[2]
+                plot = vals[3]
+                ministry = vals[4]
+                name = vals[7]
+            elif sid == "erbil-rizgari" and ncols >= 9:
+                # [code, neighborhood, plot, ministry_a, ministry_b, points, marital, spouse, name, ...]
+                sector = default_sector or vals[1]
+                plot = vals[2]
+                ministry = vals[4] or vals[3]
+                name = vals[8]
             elif sid == "erbil-p2" and ncols >= 5:
                 plot, sector = split_phase2_plot_sector(vals[0])
                 ministry = vals[2]
