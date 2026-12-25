@@ -252,6 +252,7 @@ export default function LandFinderApp() {
   const [overviewPhase, setOverviewPhase] = useState("");
   const [overviewMobileView, setOverviewMobileView] = useState<"list" | "map">("list");
   const [focusedMapSector, setFocusedMapSector] = useState<string | null>(null);
+  const [mapResetTick, setMapResetTick] = useState(0);
 
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [totalMatches, setTotalMatches] = useState(0);
@@ -360,9 +361,60 @@ export default function LandFinderApp() {
     return true;
   });
 
-  const filteredSectors = governorate
-    ? sectors.filter((s) => s.governorateEn === governorate)
-    : sectors;
+  const selectedSourceObj = sourceId
+    ? sources.find((s) => s.id === sourceId) ?? null
+    : null;
+
+  // Build hierarchical sector groups scoped by Governorate -> Municipality -> Phase
+  const filteredSectorGroups = (() => {
+    const groupMap = new Map<
+      string,
+      {
+        muniEn: string;
+        muniKu: string;
+        sectors: Map<string, { id: string; nameKu: string; nameEn: string; count: number }>;
+      }
+    >();
+
+    for (const r of sectorBreakdown) {
+      if (governorate && r.governorateEn !== governorate) continue;
+      if (municipality && r.municipalityEn !== municipality) continue;
+      if (
+        selectedSourceObj &&
+        (r.municipalityEn !== selectedSourceObj.municipality_en ||
+          r.phaseEn !== selectedSourceObj.phase_en)
+      ) {
+        continue;
+      }
+
+      let grp = groupMap.get(r.municipalityEn);
+      if (!grp) {
+        grp = {
+          muniEn: r.municipalityEn,
+          muniKu: r.municipalityKu,
+          sectors: new Map(),
+        };
+        groupMap.set(r.municipalityEn, grp);
+      }
+      const ex = grp.sectors.get(r.sectorId);
+      if (ex) {
+        ex.count += r.count;
+      } else {
+        grp.sectors.set(r.sectorId, {
+          id: r.sectorId,
+          nameKu: r.nameKu,
+          nameEn: r.nameEn,
+          count: r.count,
+        });
+      }
+    }
+
+    return Array.from(groupMap.values()).map((g) => ({
+      muniEn: g.muniEn,
+      muniKu: g.muniKu,
+      items: Array.from(g.sectors.values()).sort((a, b) => b.count - a.count),
+    }));
+  })();
 
   const toggleSector = (id: string) => {
     setSelectedSectors((prev) =>
@@ -495,6 +547,7 @@ export default function LandFinderApp() {
                       onChange={(e) => {
                         setMunicipality(e.target.value);
                         setSourceId("");
+                        setSelectedSectors([]);
                       }}
                     >
                       <option value="">{t.allMunis}</option>
@@ -539,22 +592,31 @@ export default function LandFinderApp() {
                           )}
                         </div>
                         <div className="sector-options-list">
-                          {filteredSectors.map((sec) => (
-                            <label key={sec.id} className="sector-option-row">
-                              <span className="sector-option-left">
-                                <input
-                                  type="checkbox"
-                                  checked={selectedSectors.includes(sec.id)}
-                                  onChange={() => toggleSector(sec.id)}
-                                />
-                                <span>
-                                  {lang === "ku" ? sec.nameKu : sec.nameEn}
-                                </span>
-                              </span>
-                              <span className="sector-option-count">
-                                {sec.count.toLocaleString()}
-                              </span>
-                            </label>
+                          {filteredSectorGroups.map((grp) => (
+                            <div key={grp.muniEn}>
+                              {filteredSectorGroups.length > 1 && (
+                                <div className="sector-group-label">
+                                  {lang === "ku" ? grp.muniKu : grp.muniEn}
+                                </div>
+                              )}
+                              {grp.items.map((sec) => (
+                                <label key={sec.id} className="sector-option-row">
+                                  <span className="sector-option-left">
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedSectors.includes(sec.id)}
+                                      onChange={() => toggleSector(sec.id)}
+                                    />
+                                    <span>
+                                      {lang === "ku" ? sec.nameKu : sec.nameEn}
+                                    </span>
+                                  </span>
+                                  <span className="sector-option-count">
+                                    {sec.count.toLocaleString()}
+                                  </span>
+                                </label>
+                              ))}
+                            </div>
                           ))}
                         </div>
                       </div>
@@ -566,7 +628,10 @@ export default function LandFinderApp() {
                     id="source-filter-select"
                     className="source-select"
                     value={sourceId}
-                    onChange={(e) => setSourceId(e.target.value)}
+                    onChange={(e) => {
+                      setSourceId(e.target.value);
+                      setSelectedSectors([]);
+                    }}
                   >
                     <option value="">{t.allSources}</option>
                     {filteredSources.map((s) => (
@@ -966,25 +1031,73 @@ export default function LandFinderApp() {
                   >
                     <div className="chart-header">
                       <div className="chart-title">
-                        {selectedReg
-                          ? lang === "ku"
-                            ? selectedReg.nameKu
-                            : selectedReg.nameEn
-                          : t.allGovs}
-                        {overviewMuni
-                          ? ` • ${
-                              lang === "ku"
+                        <button
+                          type="button"
+                          className="chart-crumb-btn"
+                          onClick={() => {
+                            setOverviewGov("");
+                            setOverviewMuni("");
+                            setOverviewPhase("");
+                            setFocusedMapSector(null);
+                            setMapResetTick((n) => n + 1);
+                          }}
+                        >
+                          {t.allGovs}
+                        </button>
+                        {selectedReg && (
+                          <>
+                            <span style={{ color: "var(--ink-muted)" }}>/</span>
+                            <button
+                              type="button"
+                              className="chart-crumb-btn"
+                              onClick={() => {
+                                setOverviewMuni("");
+                                setOverviewPhase("");
+                                setFocusedMapSector(null);
+                                setMapResetTick((n) => n + 1);
+                              }}
+                            >
+                              {lang === "ku"
+                                ? selectedReg.nameKu
+                                : selectedReg.nameEn}
+                            </button>
+                          </>
+                        )}
+                        {overviewMuni && (
+                          <>
+                            <span style={{ color: "var(--ink-muted)" }}>/</span>
+                            <button
+                              type="button"
+                              className="chart-crumb-btn"
+                              onClick={() => {
+                                setOverviewPhase("");
+                                setFocusedMapSector(null);
+                                setMapResetTick((n) => n + 1);
+                              }}
+                            >
+                              {lang === "ku"
                                 ? muniMap.get(overviewMuni) ?? overviewMuni
-                                : overviewMuni
-                            }`
-                          : ""}
-                        {overviewPhase
-                          ? ` • ${
-                              lang === "ku"
+                                : overviewMuni}
+                            </button>
+                          </>
+                        )}
+                        {overviewPhase && (
+                          <>
+                            <span style={{ color: "var(--ink-muted)" }}>/</span>
+                            <button
+                              type="button"
+                              className="chart-crumb-btn"
+                              onClick={() => {
+                                setFocusedMapSector(null);
+                                setMapResetTick((n) => n + 1);
+                              }}
+                            >
+                              {lang === "ku"
                                 ? phaseMap.get(overviewPhase) ?? overviewPhase
-                                : overviewPhase
-                            }`
-                          : ""}
+                                : overviewPhase}
+                            </button>
+                          </>
+                        )}
                       </div>
                       <div className="chart-total">
                         {t.estTotalLabel} {roundEstimate(totalCount)} {t.plotsWord}
@@ -1054,6 +1167,7 @@ export default function LandFinderApp() {
                     <OverviewMap
                       points={mapPoints}
                       focusedId={focusedMapSector}
+                      resetTick={mapResetTick}
                       searchActionLabel={t.searchInSector}
                       onSelectSector={(pt) => {
                         setGovernorate(pt.gov);

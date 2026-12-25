@@ -380,11 +380,26 @@ select {
 }
 
 .sector-options-list {
-  max-height: 240px;
+  max-height: 260px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.2rem;
+}
+
+.sector-group-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 0.4rem 0.45rem 0.15rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--surface-muted);
+}
+
+.sector-group-label:first-child {
+  margin-top: 0;
+  border-top: none;
+  padding-top: 0.1rem;
 }
 
 .sector-option-row {
@@ -879,9 +894,31 @@ select {
 }
 
 .chart-title {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--ink);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chart-crumb-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 700;
+  padding: 0.12rem 0.35rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.chart-crumb-btn:hover {
+  background: var(--surface-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .chart-total {

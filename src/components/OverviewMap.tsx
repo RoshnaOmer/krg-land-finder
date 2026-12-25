@@ -18,6 +18,7 @@ export interface OverviewMapPoint {
 interface OverviewMapProps {
   points: OverviewMapPoint[];
   focusedId: string | null;
+  resetTick: number;
   searchActionLabel: string;
   onSelectSector: (point: OverviewMapPoint) => void;
 }
@@ -25,6 +26,7 @@ interface OverviewMapProps {
 export default function OverviewMap({
   points,
   focusedId,
+  resetTick,
   searchActionLabel,
   onSelectSector,
 }: OverviewMapProps) {
@@ -112,10 +114,14 @@ export default function OverviewMap({
     } else {
       map.fitBounds(bounds, { padding: [36, 36], maxZoom: 12 });
     }
-  }, [points, searchActionLabel, onSelectSector]);
+  }, [points, resetTick, searchActionLabel, onSelectSector]);
 
   useEffect(() => {
-    if (!focusedId || !mapRef.current) return;
+    if (!mapRef.current) return;
+    if (!focusedId) {
+      mapRef.current.closePopup();
+      return;
+    }
     const m = markersRef.current.get(focusedId);
     if (m) {
       const ll = m.getLatLng();
