@@ -241,8 +241,69 @@ def _extract_page_rows(
     return out
 
 
+def _extract_page_rows_spans(
+    page: pymupdf.Page,
+    col_bounds: list[tuple[float, float]],
+    fix_alik: bool,
+) -> list[list[str]]:
+    """Gap-aware span-level extraction for legacy Kurdish font PDFs (Phase 5 & 6)."""
+    d = page.get_text("dict")
+    items: list[tuple[float, float, float, str]] = []
+    for block in d.get("blocks", []):
+        if block.get("type") != 0:
+            continue
+        for line in block.get("lines", []):
+            for sp in line.get("spans", []):
+                txt = clean_display(sp.get("text", ""), fix_alik=fix_alik)
+                if not txt:
+                    continue
+                x0, y0, x1, y1 = sp["bbox"]
+                items.append(((y0 + y1) * 0.5, x0, x1, txt))
+
+    if not items:
+        return []
+
+    items.sort(key=lambda t: t[0])
+    rows_raw: list[list[tuple[float, float, float, str]]] = []
+    cur = [items[0]]
+    cur_y = items[0][0]
+    for it in items[1:]:
+        if abs(it[0] - cur_y) <= 5.5:
+            cur.append(it)
+        else:
+            rows_raw.append(cur)
+            cur = [it]
+            cur_y = it[0]
+    rows_raw.append(cur)
+
+    ncols = len(col_bounds)
+    out: list[list[str]] = []
+    for r in rows_raw:
+        cols: list[list[tuple[float, float, str]]] = [[] for _ in range(ncols)]
+        for _, x0, x1, txt in r:
+            xc = (x0 + x1) * 0.5
+            best_c = min(
+                range(ncols),
+                key=lambda i: 0
+                if col_bounds[i][0] - 1.5 <= xc <= col_bounds[i][1] + 1.5
+                else abs(xc - (col_bounds[i][0] + col_bounds[i][1]) * 0.5),
+            )
+            cols[best_c].append((x0, x1, txt))
+        vals: list[str] = []
+        for c in cols:
+            c.sort(key=lambda p: -p[1])
+            parts: list[str] = []
+            for idx, (x0, x1, txt) in enumerate(c):
+                if idx > 0 and (c[idx - 1][0] - x1) > 1.5:
+                    parts.append(" ")
+                parts.append(txt)
+            vals.append("".join(parts).strip())
+        out.append(vals)
+    return out
+
+
 def parse_pdf(path: Path, source: dict) -> list[tuple[str, str, str, str, str]]:
-    """Fast single-pass PDF table extraction using page-0 column bounds + get_text('dict')."""
+    """Fast PDF table extraction using page-0 column bounds."""
     sid = source["id"]
     fix_alik = sid in ("erbil-p5", "erbil-p6")
     default_sector = source.get("default_sector", "")
@@ -258,37 +319,36 @@ def parse_pdf(path: Path, source: dict) -> list[tuple[str, str, str, str, str]]:
 
     for page_idx in range(len(doc)):
         page = doc[page_idx]
-        for vals in _extract_page_rows(page, col_bounds, fix_alik):
+        page_rows = (
+            _extract_page_rows_spans(page, col_bounds, fix_alik)
+            if fix_alik
+            else _extract_page_rows(page, col_bounds, fix_alik)
+        )
+        for vals in page_rows:
             name = ""
             ministry = ""
             plot = ""
             sector = default_sector
 
             if sid == "suli-p1" and ncols >= 4:
-                # [plot_sector, ministry, name, ID]
                 plot, sector = split_suli_plot_sector(vals[0])
                 ministry = vals[1]
                 name = vals[2]
             elif sid == "erbil-daratu" and ncols >= 8:
-                # [code, neighborhood, plot, ministry, points, marital, spouse, name, serial]
                 sector = default_sector or vals[1]
                 plot = vals[2]
                 ministry = vals[3]
                 name = vals[7]
             elif sid == "erbil-p2" and ncols >= 5:
-                # [plot_sector, code, ministry, name, serial]
                 plot, sector = split_phase2_plot_sector(vals[0])
                 ministry = vals[2]
                 name = vals[3]
             elif sid == "erbil-ankawa" and ncols >= 5:
-                # [plot, code, ministry, name, serial]
                 plot = vals[0]
                 ministry = vals[2]
                 name = vals[3]
                 sector = default_sector
             elif ncols >= 6:
-                # Standard 6-col RTL Erbil table:
-                # [sector, plot, code, ministry, name, serial]
                 sector = vals[0] or default_sector
                 plot = vals[1]
                 ministry = vals[3] or default_ministry
@@ -297,7 +357,10 @@ def parse_pdf(path: Path, source: dict) -> list[tuple[str, str, str, str, str]]:
                 continue
 
             name = re.sub(r"^\d+\s*", "", name).strip()
+            ministry = re.sub(r"\s*0\.\d+\s*", " ", ministry).strip()
             if is_header_or_noise(name):
+                continue
+            if sid == "erbil-p2" and ("وەزارەتى" in plot or "ژمارە" in plot or len(plot) > 15):
                 continue
             if not ministry:
                 ministry = default_ministry

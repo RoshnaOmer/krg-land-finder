@@ -9,6 +9,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const q = searchParams.get("q") ?? "";
   const governorate = searchParams.get("governorate") ?? "";
+  const municipality = searchParams.get("municipality") ?? "";
   const sourceId = searchParams.get("source") ?? "";
   const sectorsParam = searchParams.get("sectors") ?? "";
   const sortParam = (searchParams.get("sort") ?? "relevance") as SortMode;
@@ -32,6 +33,7 @@ export async function GET(request: NextRequest) {
     const data = searchRecords({
       query: q,
       governorate: governorate || undefined,
+      municipality: municipality || undefined,
       sourceId: sourceId || undefined,
       sectors: sectors.length > 0 ? sectors : undefined,
       sort: VALID_SORTS.has(sortParam) ? sortParam : "relevance",

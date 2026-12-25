@@ -24,11 +24,25 @@ import type {
   StatsMeta,
 } from "@/lib/search";
 
+import type { OverviewMapPoint } from "./OverviewMap";
+
 const SectorMap = dynamic(() => import("./SectorMap"), {
   ssr: false,
   loading: () => (
     <div
       className="map-container"
+      style={{ display: "grid", placeItems: "center", color: "#71717a" }}
+    >
+      Loading map...
+    </div>
+  ),
+});
+
+const OverviewMap = dynamic(() => import("./OverviewMap"), {
+  ssr: false,
+  loading: () => (
+    <div
+      className="overview-map-canvas"
       style={{ display: "grid", placeItems: "center", color: "#71717a" }}
     >
       Loading map...
@@ -68,6 +82,7 @@ const COPY = {
       "گەڕانی خێرا بەناو لیستە بڵاوکراوەکانی شارەوانییەکاندا لەگەڵ نیشاندانی سەرچاوەی فەرمی و شوێنی نزیککراوەی کەرتەکە.",
     searchPlaceholder: "ناوی سیانی یان چواری بنووسە...",
     allGovs: "هەموو پارێزگا و ئیدارەکان",
+    allMunis: "هەموو شارەوانییەکان",
     comingSoon: "هێشتا بڵاونەکراوەتەوە",
     erbil: "هەولێر",
     suli: "سلێمانی",
@@ -104,13 +119,19 @@ const COPY = {
     statSectors: "کەرت و ناوچەکان",
     overviewHeading: "ژمارەی نزیککراوەی زەوییەکان بەپێی کەرت",
     overviewSub:
-      "دابەشبوونی ژمارەی نزیککراوەی پارچە زەوییەکان بەپێی پارێزگا و قۆناغ. کلیک لە هەر کەرتێک بکە بۆ گەڕان لەو کەرتەدا.",
+      "دابەشبوونی ژمارەی نزیککراوەی پارچە زەوییەکان بەپێی پارێزگا، شارەوانی و قۆناغ.",
     allPhases: "هەموو قۆناغەکان",
     estTotalLabel: "کۆی نزیککراوە:",
     plotsWord: "پارچە زەوی",
+    viewList: "لیست",
+    viewMapTab: "نەخشە",
+    noPinYet: "بێ نەخشە",
+    searchInSector: "گەڕان لەم کەرتە",
     overviewEmpty: "هێشتا لیستی ئەم پارێزگایە/ئیدارەیە زیاد نەکراوە.",
     overviewFootnote:
       "ئەم ژمارانە تەنها خەمڵاندنن (نزیککراونەتەوە بۆ نزیکترین ١٠٠) لەسەر بنەمای لیستە گشتییە کۆکراوەکان و ژمارەی فەرمیی کۆتایی نین.",
+    overviewMapNote:
+      "بازنەکان شوێنی نزیککراوەی گوند و کەرتە پشتڕاستکراوەکان نیشان دەدەن (قەبارەی بازنە بەپێی ژمارەی نزیککراوەی زەوییەکانە).",
     sourcesHeading: "سەرچاوە و لیستە فەرمییەکان",
     sourcesSub:
       "هەموو زانیارییەکان لە فایلە بڵاوکراوەکانی شارەوانییەکان و میدیاکان کۆکراونەتەوە. کلیک لە هەر فایلێک بکە بۆ بینینی سەرچاوە ڕەسەنەکە.",
@@ -141,6 +162,7 @@ const COPY = {
       "Instant search across published municipality spreadsheets & PDFs with clickable official source attribution and approximate sector maps.",
     searchPlaceholder: "Enter full or partial name...",
     allGovs: "All Governorates & Administrations",
+    allMunis: "All Municipalities",
     comingSoon: "Not released yet",
     erbil: "Erbil",
     suli: "Sulaymaniyah",
@@ -177,13 +199,19 @@ const COPY = {
     statSectors: "Indexed Sectors",
     overviewHeading: "Estimated Lands by Location",
     overviewSub:
-      "Approximate distribution of indexed plots by sector. Filter by governorate or phase, or click any sector bar to search within it.",
+      "Approximate distribution of indexed plots by governorate, municipality, and phase.",
     allPhases: "All Phases",
     estTotalLabel: "Estimated total:",
     plotsWord: "plots",
+    viewList: "List",
+    viewMapTab: "Map",
+    noPinYet: "No pin yet",
+    searchInSector: "Search this sector",
     overviewEmpty: "No lists have been added for this governorate/administration yet.",
     overviewFootnote:
       "Counts are rounded estimates (nearest 100) derived from indexed public lists and are not official government totals.",
+    overviewMapNote:
+      "Bubbles indicate verified approximate sector centers, sized by estimated plot count.",
     sourcesHeading: "Sources & Attribution",
     sourcesSub:
       "All records are aggregated from publicly released municipality spreadsheets, PDFs, and media links. Click any file below to verify the original source.",
@@ -209,6 +237,7 @@ export default function LandFinderApp() {
   const [tab, setTab] = useState<Tab>("search");
   const [query, setQuery] = useState("");
   const [governorate, setGovernorate] = useState("");
+  const [municipality, setMunicipality] = useState("");
   const [sourceId, setSourceId] = useState("");
   const [selectedSectors, setSelectedSectors] = useState<string[]>([]);
   const [sectorMenuOpen, setSectorMenuOpen] = useState(false);
@@ -219,7 +248,10 @@ export default function LandFinderApp() {
   const [sectors, setSectors] = useState<SectorFilterOption[]>([]);
   const [sectorBreakdown, setSectorBreakdown] = useState<SectorPhaseRow[]>([]);
   const [overviewGov, setOverviewGov] = useState("");
+  const [overviewMuni, setOverviewMuni] = useState("");
   const [overviewPhase, setOverviewPhase] = useState("");
+  const [overviewMobileView, setOverviewMobileView] = useState<"list" | "map">("list");
+  const [focusedMapSector, setFocusedMapSector] = useState<string | null>(null);
 
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [totalMatches, setTotalMatches] = useState(0);
@@ -282,6 +314,7 @@ export default function LandFinderApp() {
       try {
         const params = new URLSearchParams({ q: trimmed, sort });
         if (governorate) params.set("governorate", governorate);
+        if (municipality) params.set("municipality", municipality);
         if (sourceId) params.set("source", sourceId);
         if (selectedSectors.length > 0) {
           params.set("sectors", selectedSectors.join(","));
@@ -307,11 +340,25 @@ export default function LandFinderApp() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, governorate, sourceId, selectedSectors, sort]);
+  }, [query, governorate, municipality, sourceId, selectedSectors, sort]);
 
-  const filteredSources = governorate
-    ? sources.filter((s) => s.governorate_en === governorate)
-    : sources;
+  // Distinct municipalities available for the selected governorate in Search
+  const searchMunis = (() => {
+    if (!governorate) return [];
+    const map = new Map<string, string>();
+    for (const s of sources) {
+      if (s.governorate_en === governorate && !map.has(s.municipality_en)) {
+        map.set(s.municipality_en, s.municipality_ku);
+      }
+    }
+    return Array.from(map.entries());
+  })();
+
+  const filteredSources = sources.filter((s) => {
+    if (governorate && s.governorate_en !== governorate) return false;
+    if (municipality && s.municipality_en !== municipality) return false;
+    return true;
+  });
 
   const filteredSectors = governorate
     ? sectors.filter((s) => s.governorateEn === governorate)
@@ -422,6 +469,7 @@ export default function LandFinderApp() {
                     value={governorate}
                     onChange={(e) => {
                       setGovernorate(e.target.value);
+                      setMunicipality("");
                       setSourceId("");
                       setSelectedSectors([]);
                     }}
@@ -437,6 +485,26 @@ export default function LandFinderApp() {
                       );
                     })}
                   </select>
+
+                  {/* Sub-lookup: Municipality (appears when governorate has multiple municipalities, e.g. Erbil City vs Daratu) */}
+                  {searchMunis.length > 1 && (
+                    <select
+                      id="muni-filter-select"
+                      className="source-select"
+                      value={municipality}
+                      onChange={(e) => {
+                        setMunicipality(e.target.value);
+                        setSourceId("");
+                      }}
+                    >
+                      <option value="">{t.allMunis}</option>
+                      {searchMunis.map(([mEn, mKu]) => (
+                        <option key={mEn} value={mEn}>
+                          {lang === "ku" ? mKu : mEn}
+                        </option>
+                      ))}
+                    </select>
+                  )}
 
                   {/* Multi-select Sector Picker */}
                   <div className="sector-picker-wrap" ref={sectorPickerRef}>
@@ -704,21 +772,46 @@ export default function LandFinderApp() {
               ? sectorBreakdown.filter((r) => r.governorateEn === overviewGov)
               : sectorBreakdown;
 
-            // Distinct phases for the selected governorate
-            const phaseMap = new Map<string, string>();
+            // Distinct municipalities for the selected governorate
+            const muniMap = new Map<string, string>();
             for (const r of govRows) {
-              if (!phaseMap.has(r.phaseEn)) phaseMap.set(r.phaseEn, r.phaseKu);
+              if (!muniMap.has(r.municipalityEn)) {
+                muniMap.set(r.municipalityEn, r.municipalityKu);
+              }
+            }
+            const availableMunis = overviewGov ? Array.from(muniMap.entries()) : [];
+
+            const muniRows = overviewMuni
+              ? govRows.filter((r) => r.municipalityEn === overviewMuni)
+              : govRows;
+
+            // Distinct phases for the selected municipality (only show phase pills when a single municipality has multiple phases)
+            const phaseMap = new Map<string, string>();
+            if (overviewMuni || availableMunis.length === 1) {
+              for (const r of muniRows) {
+                if (!phaseMap.has(r.phaseEn)) phaseMap.set(r.phaseEn, r.phaseKu);
+              }
             }
             const availablePhases = Array.from(phaseMap.entries());
 
             const filteredRows = overviewPhase
-              ? govRows.filter((r) => r.phaseEn === overviewPhase)
-              : govRows;
+              ? muniRows.filter((r) => r.phaseEn === overviewPhase)
+              : muniRows;
 
             // Aggregate by sector
             const aggMap = new Map<
               string,
-              { id: string; nameKu: string; nameEn: string; gov: string; count: number }
+              {
+                id: string;
+                nameKu: string;
+                nameEn: string;
+                nearestKu: string;
+                nearestEn: string;
+                lat: number | null;
+                lng: number | null;
+                gov: string;
+                count: number;
+              }
             >();
             for (const r of filteredRows) {
               const ex = aggMap.get(r.sectorId);
@@ -729,6 +822,10 @@ export default function LandFinderApp() {
                   id: r.sectorId,
                   nameKu: r.nameKu,
                   nameEn: r.nameEn,
+                  nearestKu: r.nearestKu,
+                  nearestEn: r.nearestEn,
+                  lat: r.lat,
+                  lng: r.lng,
                   gov: r.governorateEn,
                   count: r.count,
                 });
@@ -741,13 +838,26 @@ export default function LandFinderApp() {
             const maxCount = chartRows[0]?.count ?? 1;
             const selectedReg = KRG_REGIONS.find((r) => r.id === overviewGov);
 
+            const mapPoints: OverviewMapPoint[] = chartRows
+              .filter((r) => r.lat !== null && r.lng !== null)
+              .map((r) => ({
+                id: r.id,
+                name: lang === "ku" ? r.nameKu : r.nameEn,
+                nearest: lang === "ku" ? r.nearestKu : r.nearestEn,
+                gov: r.gov,
+                lat: r.lat as number,
+                lng: r.lng as number,
+                count: r.count,
+                estLabel: `${roundEstimate(r.count)} ${t.plotsWord}`,
+              }));
+
             return (
               <section>
                 <div className="hero-section" style={{ marginBottom: "1.25rem" }}>
                   <h1 className="hero-title">{t.overviewHeading}</h1>
                   <p className="hero-subtitle">{t.overviewSub}</p>
 
-                  {/* All KRG Governorates & Administrations filter */}
+                  {/* Cascading Governorate -> Municipality filter */}
                   <div className="filter-controls">
                     <select
                       id="overview-gov-select"
@@ -755,7 +865,9 @@ export default function LandFinderApp() {
                       value={overviewGov}
                       onChange={(e) => {
                         setOverviewGov(e.target.value);
+                        setOverviewMuni("");
                         setOverviewPhase("");
+                        setFocusedMapSector(null);
                       }}
                     >
                       <option value="">{t.allGovs}</option>
@@ -769,9 +881,29 @@ export default function LandFinderApp() {
                         );
                       })}
                     </select>
+
+                    {availableMunis.length > 1 && (
+                      <select
+                        id="overview-muni-select"
+                        className="source-select"
+                        value={overviewMuni}
+                        onChange={(e) => {
+                          setOverviewMuni(e.target.value);
+                          setOverviewPhase("");
+                          setFocusedMapSector(null);
+                        }}
+                      >
+                        <option value="">{t.allMunis}</option>
+                        {availableMunis.map(([mEn, mKu]) => (
+                          <option key={mEn} value={mEn}>
+                            {lang === "ku" ? mKu : mEn}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
 
-                  {/* Phase buttons */}
+                  {/* Phase pills (only shown once a municipality with multiple phases is active) */}
                   {availablePhases.length > 1 && (
                     <div className="phase-pills">
                       <button
@@ -799,70 +931,142 @@ export default function LandFinderApp() {
                   )}
                 </div>
 
-                <div className="chart-card">
-                  <div className="chart-header">
-                    <div className="chart-title">
-                      {selectedReg
-                        ? lang === "ku"
-                          ? selectedReg.nameKu
-                          : selectedReg.nameEn
-                        : t.allGovs}
-                      {overviewPhase
-                        ? ` • ${
-                            lang === "ku"
-                              ? phaseMap.get(overviewPhase) ?? overviewPhase
-                              : overviewPhase
-                          }`
-                        : ""}
+                {/* Mobile List | Map toggle */}
+                <div className="overview-view-toggle">
+                  <div className="nav-tabs">
+                    <button
+                      type="button"
+                      className={`nav-tab ${
+                        overviewMobileView === "list" ? "active" : ""
+                      }`}
+                      onClick={() => setOverviewMobileView("list")}
+                    >
+                      <BarChart3 size={14} />
+                      {t.viewList}
+                    </button>
+                    <button
+                      type="button"
+                      className={`nav-tab ${
+                        overviewMobileView === "map" ? "active" : ""
+                      }`}
+                      onClick={() => setOverviewMobileView("map")}
+                    >
+                      <MapPin size={14} />
+                      {t.viewMapTab}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="overview-split">
+                  {/* Left / Primary: Stacked Bar Chart */}
+                  <div
+                    className={`chart-card ${
+                      overviewMobileView !== "list" ? "overview-hidden-mobile" : ""
+                    }`}
+                  >
+                    <div className="chart-header">
+                      <div className="chart-title">
+                        {selectedReg
+                          ? lang === "ku"
+                            ? selectedReg.nameKu
+                            : selectedReg.nameEn
+                          : t.allGovs}
+                        {overviewMuni
+                          ? ` • ${
+                              lang === "ku"
+                                ? muniMap.get(overviewMuni) ?? overviewMuni
+                                : overviewMuni
+                            }`
+                          : ""}
+                        {overviewPhase
+                          ? ` • ${
+                              lang === "ku"
+                                ? phaseMap.get(overviewPhase) ?? overviewPhase
+                                : overviewPhase
+                            }`
+                          : ""}
+                      </div>
+                      <div className="chart-total">
+                        {t.estTotalLabel} {roundEstimate(totalCount)} {t.plotsWord}
+                      </div>
                     </div>
-                    <div className="chart-total">
-                      {t.estTotalLabel} {roundEstimate(totalCount)} {t.plotsWord}
+
+                    <div className="chart-list">
+                      {chartRows.map((row) => {
+                        const pct =
+                          totalCount > 0
+                            ? Math.round((row.count / totalCount) * 100)
+                            : 0;
+                        const barWidth = Math.max(
+                          3,
+                          Math.round((row.count / maxCount) * 100)
+                        );
+                        const hasPin = row.lat !== null && row.lng !== null;
+                        return (
+                          <button
+                            key={row.id}
+                            type="button"
+                            className="chart-row"
+                            onClick={() => {
+                              if (hasPin) {
+                                setFocusedMapSector(row.id);
+                              } else {
+                                setGovernorate(row.gov);
+                                setMunicipality(overviewMuni);
+                                setSelectedSectors([row.id]);
+                                setSourceId("");
+                                setTab("search");
+                              }
+                            }}
+                          >
+                            <div className="chart-row-top">
+                              <span className="chart-row-name">
+                                {lang === "ku" ? row.nameKu : row.nameEn}
+                                {!hasPin && (
+                                  <span className="no-pin-tag">{t.noPinYet}</span>
+                                )}
+                              </span>
+                              <span className="chart-row-val">
+                                {roundEstimate(row.count)}
+                                <span className="chart-row-pct">({pct}%)</span>
+                              </span>
+                            </div>
+                            <div className="chart-track">
+                              <div
+                                className="chart-fill"
+                                style={{ width: `${barWidth}%` }}
+                              />
+                            </div>
+                          </button>
+                        );
+                      })}
                     </div>
+
+                    <div className="chart-footnote">{t.overviewFootnote}</div>
                   </div>
 
-                  <div className="chart-list">
-                    {chartRows.map((row) => {
-                      const pct =
-                        totalCount > 0
-                          ? Math.round((row.count / totalCount) * 100)
-                          : 0;
-                      const barWidth = Math.max(
-                        3,
-                        Math.round((row.count / maxCount) * 100)
-                      );
-                      return (
-                        <button
-                          key={row.id}
-                          type="button"
-                          className="chart-row"
-                          onClick={() => {
-                            setGovernorate(row.gov);
-                            setSelectedSectors([row.id]);
-                            setSourceId("");
-                            setTab("search");
-                          }}
-                        >
-                          <div className="chart-row-top">
-                            <span className="chart-row-name">
-                              {lang === "ku" ? row.nameKu : row.nameEn}
-                            </span>
-                            <span className="chart-row-val">
-                              {roundEstimate(row.count)}
-                              <span className="chart-row-pct">({pct}%)</span>
-                            </span>
-                          </div>
-                          <div className="chart-track">
-                            <div
-                              className="chart-fill"
-                              style={{ width: `${barWidth}%` }}
-                            />
-                          </div>
-                        </button>
-                      );
-                    })}
+                  {/* Right / Secondary: Proportional Bubble Map */}
+                  <div
+                    className={`overview-map-card ${
+                      overviewMobileView !== "map" ? "overview-hidden-mobile" : ""
+                    }`}
+                  >
+                    <OverviewMap
+                      points={mapPoints}
+                      focusedId={focusedMapSector}
+                      searchActionLabel={t.searchInSector}
+                      onSelectSector={(pt) => {
+                        setGovernorate(pt.gov);
+                        setMunicipality(overviewMuni);
+                        setSelectedSectors([pt.id]);
+                        setSourceId("");
+                        setTab("search");
+                      }}
+                    />
+                    <div className="chart-footnote" style={{ marginTop: "0.75rem" }}>
+                      {t.overviewMapNote}
+                    </div>
                   </div>
-
-                  <div className="chart-footnote">{t.overviewFootnote}</div>
                 </div>
               </section>
             );

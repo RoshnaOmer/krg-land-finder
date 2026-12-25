@@ -80,7 +80,13 @@ export interface SectorPhaseRow {
   sectorId: string;
   nameKu: string;
   nameEn: string;
+  nearestKu: string;
+  nearestEn: string;
+  lat: number | null;
+  lng: number | null;
   governorateEn: string;
+  municipalityKu: string;
+  municipalityEn: string;
   phaseKu: string;
   phaseEn: string;
   count: number;
@@ -147,7 +153,7 @@ export function loadData(): LoadedData {
         });
       }
 
-      const bKey = `${secInfo.governorateEn}::${src.phase_en}::${secInfo.id}`;
+      const bKey = `${secInfo.governorateEn}::${src.municipality_en}::${src.phase_en}::${secInfo.id}`;
       const existingB = breakdownMap.get(bKey);
       if (existingB) {
         existingB.count++;
@@ -156,7 +162,13 @@ export function loadData(): LoadedData {
           sectorId: secInfo.id,
           nameKu: secInfo.nameKu,
           nameEn: secInfo.nameEn,
+          nearestKu: secInfo.nearestKu,
+          nearestEn: secInfo.nearestEn,
+          lat: secInfo.lat,
+          lng: secInfo.lng,
           governorateEn: secInfo.governorateEn,
+          municipalityKu: src.municipality_ku,
+          municipalityEn: src.municipality_en,
           phaseKu: src.phase_ku,
           phaseEn: src.phase_en,
           count: 1,
@@ -190,6 +202,7 @@ export function loadData(): LoadedData {
 export interface SearchOptions {
   query: string;
   governorate?: string;
+  municipality?: string;
   sourceId?: string;
   sectors?: string[];
   sort?: SortMode;
@@ -220,6 +233,7 @@ export function searchRecords(opts: SearchOptions): {
 
   const tokens = normQ.split(" ").filter(Boolean);
   const govFilter = opts.governorate?.trim() || "";
+  const muniFilter = opts.municipality?.trim() || "";
   const srcFilter = opts.sourceId?.trim() || "";
   const sectorSet =
     opts.sectors && opts.sectors.length > 0 ? new Set(opts.sectors) : null;
@@ -231,9 +245,11 @@ export function searchRecords(opts: SearchOptions): {
     const rec = records[i];
     if (srcFilter && rec.sourceId !== srcFilter) continue;
     if (sectorSet && !sectorSet.has(rec.sectorId)) continue;
-    if (govFilter) {
+    if (govFilter || muniFilter) {
       const src = sourcesById.get(rec.sourceId);
-      if (!src || src.governorate_en !== govFilter) continue;
+      if (!src) continue;
+      if (govFilter && src.governorate_en !== govFilter) continue;
+      if (muniFilter && src.municipality_en !== muniFilter) continue;
     }
 
     // Match every token in any order; also check space-collapsed form so e.g. دەرباز matches دە رباز
